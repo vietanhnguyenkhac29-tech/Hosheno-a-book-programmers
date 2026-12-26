@@ -1,0 +1,19 @@
+{
+  "name": "Hosheno — Cẩm nang lập trình",
+  "short_name": "Hosheno",
+  "description": "Cuốn sách web tương tác tổng hợp tài nguyên học lập trình từ cơ bản đến nâng cao.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebe7df",
+  "theme_color": "#1f3142",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

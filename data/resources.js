@@ -4,34 +4,32 @@
  */
 
 const CATEGORIES = [
-    { id: "basic knowledge", label: "Kiến thức nền tảng", icon: "fa-solid fa-globe" },
-    { id: "frontend", label: "Frontend", icon: "fa-solid fa-laptop-code" },
-    { id: "backend", label: "Backend", icon: "fa-solid fa-server" },
-    { id: "database", label: "Database", icon: "fa-solid fa-database" },
-    { id: "mobile", label: "Mobile", icon: "fa-solid fa-mobile-screen" },
-    { id: "devops", label: "DevOps & Infra", icon: "fa-solid fa-gears" },
-    { id: "testing", label: "Testing & QA", icon: "fa-solid fa-vial-circle-check" },
-    { id: "security", label: "Cybersecurity", icon: "fa-solid fa-shield-halved" },
-    { id: "ai", label: "AI Tools", icon: "fa-solid fa-robot" },
-    { id: "ide", label: "IDE & Tools", icon: "fa-solid fa-screwdriver-wrench" }
+    { id: "basic knowledge", label: "Kiến thức nền tảng", icon: "globe" },
+    { id: "frontend", label: "Frontend", icon: "laptop-code" },
+    { id: "backend", label: "Backend", icon: "server" },
+    { id: "database", label: "Database", icon: "database" },
+    { id: "mobile", label: "Mobile", icon: "smartphone" },
+    { id: "devops", label: "DevOps & Infra", icon: "settings" },
+    { id: "testing", label: "Testing & QA", icon: "flask" },
+    { id: "security", label: "Cybersecurity", icon: "shield" },
+    { id: "ai", label: "AI Tools", icon: "bot" },
+    { id: "ide", label: "IDE & Tools", icon: "wrench" }
 ];
 
 const RESOURCES = [
     // --- BASIC KNOWLEDGE (Nền tảng) ---
     {
         name: "World Wide Web (WWW)",
-        url: "https://lptech.asia/kien-thuc/www-la-gi-tong-quan-kien-thuc-ve-world-wide-web",
+        url: "https://developer.mozilla.org/en-US/docs/Glossary/World_Wide_Web",
         desc: "Hệ thống thông tin toàn cầu gồm các trang web được liên kết qua Internet bằng siêu văn bản.",
         category: "basic knowledge",
-        icon: "fa-solid fa-globe",
         logoUrl: "assets/internet-www-svgrepo-com.svg"
     },
     {
         name: "Internet",
-        url: "https://lptech.asia/kien-thuc/internet-la-gi-tong-quan-kien-thuc",
+        url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work",
         desc: "Mạng lưới kết nối hàng tỷ thiết bị trên toàn cầu, nền tảng cơ sở để truyền tải thông tin.",
         category: "basic knowledge",
-        icon: "fa-solid fa-wifi",
         logoUrl: "assets/wifi-svgrepo-com.svg"
     },
     {
@@ -39,23 +37,20 @@ const RESOURCES = [
         url: "https://cystack.net/vi/blog/http-va-https-la-gi",
         desc: "Giao thức truyền tải siêu văn bản, quy định cách dữ liệu được gửi giữa trình duyệt và server.",
         category: "basic knowledge",
-        icon: "fa-solid fa-lock",
         logoUrl: "assets/laptop-http-svgrepo-com.svg"
     },
     {
         name: "API",
-        url: "https://giangtester.com/wp-content/uploads/2019/12/API-Testing-giang-nguyen-2020.pdf",
+        url: "https://developer.mozilla.org/en-US/docs/Glossary/API",
         desc: "Giao diện lập trình ứng dụng, cho phép các phần mềm tương tác và trao đổi dữ liệu với nhau.",
         category: "basic knowledge",
-        icon: "fa-solid fa-gears",
         logoUrl: "assets/api-interface-svgrepo-com.svg"
     },
     {
         name: "Computer Components",
         url: "https://vi.wikipedia.org/wiki/Ph%E1%BA%A7n_c%E1%BB%A9ng_m%C3%A1y_t%C3%ADnh#M%C3%A1y_t%C3%ADnh_c%C3%A1_nh%C3%A2n",
-        desc: "Kiến thức về phần cứng: CPU, RAM, Disk... giúp tối ưu hóa hiệu suất khi viết code.",
+        desc: "Tổng quan về phần cứng máy tính (CPU, RAM, ổ cứng, GPU) giúp hiểu cách chương trình vận hành và tối ưu hiệu suất.",
         category: "basic knowledge",
-        icon: "fa-solid fa-microchip",
         logoUrl: "assets/computer-device-hardware-svgrepo-com.svg"
     },
 
@@ -63,17 +58,15 @@ const RESOURCES = [
     {
         name: "HTML",
         url: "https://developer.mozilla.org/en-US/docs/Web/HTML",
-        desc: "Ngôn ngữ đánh dấu siêu văn bản, là 'khung xương' xây dựng nên cấu trúc trang web.",
+        desc: "Ngôn ngữ đánh dấu siêu văn bản, đóng vai trò cấu trúc nền tảng cho mọi trang web.",
         category: "frontend",
-        icon: "fa-brands fa-html5",
         logoUrl: "assets/html-1.svg"
     },
     {
         name: "CSS",
         url: "https://developer.mozilla.org/en-US/docs/Web/CSS",
-        desc: "Ngôn ngữ định kiểu, giúp trang trí giao diện, màu sắc và bố cục (layout) cho website.",
+        desc: "Ngôn ngữ định kiểu dùng để thiết kế màu sắc, kiểu chữ và bố cục (layout) cho trang web.",
         category: "frontend",
-        icon: "fa-brands fa-css3",
         logoUrl: "assets/css-3.svg"
     },
     {
@@ -81,145 +74,127 @@ const RESOURCES = [
         url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
         desc: "Ngôn ngữ lập trình cốt lõi tạo nên sự tương tác và xử lý logic phía trình duyệt.",
         category: "frontend",
-        icon: "fa-brands fa-js",
         logoUrl: "assets/javascript-1.svg"
     },
     {
         name: "TypeScript",
         url: "https://www.typescriptlang.org/",
-        desc: "Siêu tập của JavaScript, bổ sung kiểu dữ liệu (static typing) giúp giảm thiểu lỗi code.",
+        desc: "Siêu tập của JavaScript bổ sung kiểu dữ liệu tĩnh (static typing), giúp code an toàn và dễ bảo trì.",
         category: "frontend",
-        icon: "fa-solid fa-code",
         logoUrl: "assets/typescript-2.svg"
     },
     {
         name: "React.js",
         url: "https://react.dev/",
-        desc: "Thư viện JavaScript của Meta dùng để xây dựng giao diện người dùng dựa trên Component.",
+        desc: "Thư viện JavaScript của Meta dùng để xây dựng giao diện người dùng dựa trên component.",
         category: "frontend",
-        icon: "fa-brands fa-react",
         logoUrl: "assets/react-svgrepo-com.svg"
     },
     {
         name: "Vue.js",
         url: "https://vuejs.org/",
-        desc: "Framework linh hoạt, nhẹ và có tài liệu hướng dẫn cực kỳ thân thiện cho người mới.",
+        desc: "Framework JavaScript linh hoạt, gọn nhẹ với tài liệu hướng dẫn rõ ràng và thân thiện cho người mới.",
         category: "frontend",
-        icon: "fa-brands fa-vuejs",
         logoUrl: "assets/vue-svgrepo-com.svg"
     },
     {
         name: "Angular",
-        url: "https://angular.io/",
-        desc: "Framework mạnh mẽ cho ứng dụng doanh nghiệp lớn.",
+        url: "https://angular.dev/",
+        desc: "Framework TypeScript toàn diện do Google phát triển, phù hợp cho ứng dụng web quy mô lớn.",
         category: "frontend",
-        icon: "fa-brands fa-angular",
         logoUrl: "assets/angular-icon-svgrepo-com.svg"
     },
     {
         name: "Tailwind CSS",
         url: "https://tailwindcss.com/",
-        desc: "Utility-first CSS framework giúp thiết kế giao diện cực nhanh bằng các class dựng sẵn.",
+        desc: "Utility-first CSS framework giúp xây dựng giao diện nhanh chóng bằng các class dựng sẵn.",
         category: "frontend",
-        icon: "fa-solid fa-wind",
         logoUrl: "assets/tailwind-css-2.svg"
     },
     {
         name: "Sass/SCSS",
         url: "https://sass-lang.com/",
-        desc: "CSS Preprocessor giúp code CSS gọn gàng hơn.",
+        desc: "CSS preprocessor hỗ trợ biến, lồng selector và mixin giúp tổ chức stylesheet gọn gàng hơn.",
         category: "frontend",
-        icon: "fa-brands fa-sass",
         logoUrl: "assets/sass-svgrepo-com.svg"
     },
     {
         name: "Next.js",
         url: "https://nextjs.org/",
-        desc: "React Framework hàng đầu hỗ trợ SSR (Server Side Rendering) và tối ưu SEO vượt trội.",
+        desc: "React framework hỗ trợ SSR/SSG, định tuyến hiện đại và tối ưu SEO cho ứng dụng web.",
         category: "frontend",
-        icon: "fa-solid fa-n",
         logoUrl: "assets/nextjs-icon-svgrepo-com.svg"
     },
 
     // --- BACKEND ---
     {
         name: "Java",
-        url: "https://www.java.com/",
-        desc: "Ngôn ngữ hướng đối tượng mạnh mẽ, tiêu chuẩn cho các hệ thống ngân hàng và doanh nghiệp.",
+        url: "https://dev.java/",
+        desc: "Ngôn ngữ hướng đối tượng ổn định, phổ biến cho hệ thống doanh nghiệp, backend và Android.",
         category: "backend",
-        icon: "fa-brands fa-java",
         logoUrl: "assets/java-svgrepo-com.svg"
     },
     {
         name: "Spring Boot",
-        url: "https://spring.io/",
-        desc: "Hệ sinh thái Java giúp phát triển Microservices và ứng dụng Backend nhanh chóng, bảo mật.",
+        url: "https://spring.io/projects/spring-boot/",
+        desc: "Framework Java giúp xây dựng ứng dụng backend và microservices nhanh chóng, dễ cấu hình.",
         category: "backend",
-        icon: "fa-solid fa-leaf",
         logoUrl: "assets/spring-boot-1.svg"
     },
     {
         name: "PHP",
         url: "https://www.php.net/",
-        desc: "Ngôn ngữ kịch bản phía server phổ biến, cốt lõi của WordPress.",
+        desc: "Ngôn ngữ kịch bản phía server phổ biến cho web, nền tảng của WordPress và Laravel.",
         category: "backend",
-        icon: "fa-brands fa-php",
         logoUrl: "assets/php-programming-language-icon.svg"
     },
     {
         name: "Node.js",
         url: "https://nodejs.org/",
-        desc: "Môi trường chạy JavaScript trên máy chủ (Server-side), phù hợp cho ứng dụng thời gian thực.",
+        desc: "Môi trường chạy JavaScript trên máy chủ (server-side), phù hợp cho API và ứng dụng thời gian thực.",
         category: "backend",
-        icon: "fa-brands fa-node",
         logoUrl: "assets/node-js-svgrepo-com.svg"
     },
     {
         name: "Python",
         url: "https://www.python.org/",
-        desc: "Cú pháp đơn giản như tiếng Anh, là lựa chọn số 1 cho AI, Data Science và Backend nhanh.",
+        desc: "Ngôn ngữ có cú pháp rõ ràng, dễ học, phổ biến trong AI, khoa học dữ liệu và phát triển backend.",
         category: "backend",
-        icon: "fa-brands fa-python",
         logoUrl: "assets/python-5.svg"
     },
     {
         name: "C++",
         url: "https://isocpp.org/",
-        desc: "Hiệu suất tối đa, dùng cho Game engine và Hệ điều hành.",
+        desc: "Ngôn ngữ hiệu năng cao, thường dùng cho game engine, hệ thống nhúng và hạ tầng phần mềm.",
         category: "backend",
-        icon: "fa-solid fa-code",
         logoUrl: "assets/c-plus-plus.svg"
     },
     {
         name: "C Language",
         url: "https://en.cppreference.com/w/c",
-        desc: "Ngôn ngữ lập trình cấu trúc, nền tảng của khoa học máy tính.",
+        desc: "Ngôn ngữ lập trình thủ tục gọn nhẹ, nền tảng của hệ điều hành và khoa học máy tính.",
         category: "backend",
-        icon: "fa-solid fa-c",
         logoUrl: "assets/c-1.svg"
     },
     {
         name: "C#",
         url: "https://learn.microsoft.com/dotnet/csharp/",
-        desc: "Ngôn ngữ chủ lực của Microsoft và .NET.",
+        desc: "Ngôn ngữ hướng đối tượng hiện đại của Microsoft, cốt lõi của nền tảng .NET.",
         category: "backend",
-        icon: "fa-brands fa-microsoft",
         logoUrl: "assets/c--4.svg"
     },
     {
         name: "Go (Golang)",
         url: "https://go.dev/",
-        desc: "Ngôn ngữ của Google, nổi tiếng với khả năng xử lý đồng thời (concurrency) cực cao.",
+        desc: "Ngôn ngữ biên dịch của Google, nổi bật về hiệu năng cao và xử lý đồng thời (concurrency).",
         category: "backend",
-        icon: "fa-brands fa-golang",
         logoUrl: "assets/go-svgrepo-com.svg"
     },
     {
         name: "Ruby",
         url: "https://www.ruby-lang.org/",
-        desc: "Ngôn ngữ thanh lịch, dễ đọc, cốt lõi của Ruby on Rails.",
+        desc: "Ngôn ngữ có cú pháp tự nhiên, dễ đọc, nổi tiếng qua framework web Ruby on Rails.",
         category: "backend",
-        icon: "fa-solid fa-gem",
         logoUrl: "assets/ruby-svgrepo-com.svg"
     },
 
@@ -227,33 +202,29 @@ const RESOURCES = [
     {
         name: "MySQL",
         url: "https://www.mysql.com/",
-        desc: "Hệ quản trị CSDL quan hệ (RDBMS) mã nguồn mở phổ biến nhất cho các ứng dụng web.",
+        desc: "Hệ quản trị CSDL quan hệ (RDBMS) mã nguồn mở phổ biến cho các ứng dụng web.",
         category: "database",
-        icon: "fa-solid fa-database",
         logoUrl: "assets/mysql-icon.svg"
     },
     {
         name: "PostgreSQL",
         url: "https://www.postgresql.org/",
-        desc: "Database quan hệ mạnh mẽ, hỗ trợ tính năng nâng cao.",
+        desc: "Hệ quản trị CSDL quan hệ mã nguồn mở mạnh mẽ, tuân thủ chuẩn SQL và hỗ trợ tính năng nâng cao.",
         category: "database",
-        icon: "fa-solid fa-database",
         logoUrl: "assets/postgresql-icon.svg"
     },
     {
         name: "MongoDB",
         url: "https://www.mongodb.com/",
-        desc: "CSDL NoSQL lưu trữ dưới dạng document (JSON), cho phép mở rộng linh hoạt.",
+        desc: "CSDL NoSQL lưu trữ dữ liệu dạng document (JSON/BSON), linh hoạt về schema và dễ mở rộng.",
         category: "database",
-        icon: "fa-solid fa-leaf",
         logoUrl: "assets/mongodb-svgrepo-com.svg"
     },
     {
         name: "Redis",
         url: "https://redis.io/",
-        desc: "Hệ thống lưu trữ dữ liệu trên RAM, dùng để làm Cache tăng tốc độ ứng dụng tức thì.",
+        desc: "Kho lưu trữ dữ liệu trên RAM tốc độ cao, thường dùng làm cache, session store và message broker.",
         category: "database",
-        icon: "fa-solid fa-bolt",
         logoUrl: "assets/redis-svgrepo-com.svg"
     },
 
@@ -261,25 +232,22 @@ const RESOURCES = [
     {
         name: "React Native",
         url: "https://reactnative.dev/",
-        desc: "Code một lần chạy được cả iOS và Android.",
+        desc: "Framework của Meta cho phép xây dựng ứng dụng iOS và Android bằng JavaScript/React.",
         category: "mobile",
-        icon: "fa-brands fa-react",
         logoUrl: "assets/react-svgrepo-com.svg"
     },
     {
         name: "Swift",
         url: "https://developer.apple.com/swift/",
-        desc: "Ngôn ngữ native để phát triển cho hệ sinh thái Apple.",
+        desc: "Ngôn ngữ hiện đại của Apple dùng để phát triển ứng dụng cho iOS, macOS và hệ sinh thái Apple.",
         category: "mobile",
-        icon: "fa-brands fa-apple",
         logoUrl: "assets/swift-svgrepo-com.svg"
     },
     {
         name: "Flutter",
         url: "https://flutter.dev/",
-        desc: "UI Toolkit của Google build app đẹp và mượt.",
+        desc: "UI toolkit của Google dùng ngôn ngữ Dart để xây dựng ứng dụng đa nền tảng (mobile, web, desktop) từ một mã nguồn.",
         category: "mobile",
-        icon: "fa-brands fa-google",
         logoUrl: "assets/flutter-svgrepo-com.svg"
     },
 
@@ -287,41 +255,36 @@ const RESOURCES = [
     {
         name: "Git",
         url: "https://git-scm.com/",
-        desc: "Công cụ quản lý phiên bản code không thể thiếu.",
+        desc: "Hệ thống quản lý phiên bản phân tán giúp theo dõi lịch sử thay đổi và cộng tác trên mã nguồn.",
         category: "devops",
-        icon: "fa-brands fa-git-alt",
         logoUrl: "assets/git-svgrepo-com.svg"
     },
     {
         name: "GitHub",
         url: "https://github.com/",
-        desc: "Mạng xã hội cho lập trình viên lưu trữ code.",
+        desc: "Nền tảng lưu trữ mã nguồn Git, quản lý dự án và cộng tác phổ biến cho lập trình viên.",
         category: "devops",
-        icon: "fa-brands fa-github",
         logoUrl: "assets/github-svgrepo-com.svg"
     },
     {
         name: "Docker",
         url: "https://www.docker.com/",
-        desc: "Công nghệ Container hóa giúp đóng gói và vận hành ứng dụng đồng nhất trên mọi môi trường.",
+        desc: "Nền tảng container hóa giúp đóng gói và vận hành ứng dụng đồng nhất trên nhiều môi trường.",
         category: "devops",
-        icon: "fa-brands fa-docker",
         logoUrl: "assets/docker-svgrepo-com.svg"
     },
     {
         name: "Linux",
-        url: "https://www.linux.org/",
-        desc: "Hệ điều hành mã nguồn mở, nền tảng của server.",
+        url: "https://www.kernel.org/",
+        desc: "Hệ điều hành mã nguồn mở ổn định, đóng vai trò nền tảng cho hầu hết máy chủ và hạ tầng cloud.",
         category: "devops",
-        icon: "fa-brands fa-linux",
         logoUrl: "assets/linux-svgrepo-com.svg"
     },
     {
         name: "AWS",
         url: "https://aws.amazon.com/",
-        desc: "Dịch vụ điện toán đám mây của Amazon với hàng trăm tính năng cho lưu trữ và máy chủ.",
+        desc: "Nền tảng điện toán đám mây của Amazon cung cấp dịch vụ lưu trữ, máy chủ, mạng và AI.",
         category: "devops",
-        icon: "fa-brands fa-aws",
         logoUrl: "assets/aws-svgrepo-com.svg"
     },
 
@@ -331,7 +294,6 @@ const RESOURCES = [
         url: "https://jestjs.io/",
         desc: "Framework kiểm thử JavaScript/TypeScript phổ biến, dễ cấu hình với snapshot và mocking tích hợp.",
         category: "testing",
-        icon: "fa-solid fa-vial",
         logoUrl: "assets/jest-svgrepo-com.svg"
     },
     {
@@ -339,7 +301,6 @@ const RESOURCES = [
         url: "https://www.selenium.dev/",
         desc: "Bộ công cụ tự động hóa trình duyệt giúp kiểm thử E2E giao diện web trên nhiều nền tảng.",
         category: "testing",
-        icon: "fa-solid fa-robot",
         logoUrl: "assets/selenium-svgrepo-com.svg"
     },
 
@@ -349,7 +310,6 @@ const RESOURCES = [
         url: "https://owasp.org/",
         desc: "Tổ chức phi lợi nhuận cung cấp chuẩn bảo mật ứng dụng web nổi tiếng như OWASP Top 10.",
         category: "security",
-        icon: "fa-solid fa-shield-halved",
         logoUrl: "assets/owasp-svgrepo-com.svg"
     },
     {
@@ -357,15 +317,13 @@ const RESOURCES = [
         url: "https://www.kali.org/",
         desc: "Bản phân phối Linux chuyên dụng cho kiểm thử xâm nhập (pentest) và nghiên cứu bảo mật.",
         category: "security",
-        icon: "fa-solid fa-dragon",
         logoUrl: "assets/kalilinux-svgrepo-com.svg"
     },
     {
         name: "Wireshark",
         url: "https://www.wireshark.org/",
-        desc: "Công cụ phân tích gói tin mạng mã nguồn mở hàng đầu để gỡ lỗi và kiểm tra lưu lượng.",
+        desc: "Công cụ phân tích gói tin mạng mã nguồn mở dùng để gỡ lỗi và kiểm tra lưu lượng mạng.",
         category: "security",
-        icon: "fa-solid fa-network-wired",
         logoUrl: "assets/wireshark-svgrepo-com.svg"
     },
 
@@ -373,33 +331,29 @@ const RESOURCES = [
     {
         name: "ChatGPT",
         url: "https://chatgpt.com/",
-        desc: "AI chatbot thay đổi thế giới của OpenAI.",
+        desc: "Trợ lý AI hội thoại của OpenAI hỗ trợ giải đáp kiến thức, viết nội dung và lập trình.",
         category: "ai",
-        icon: "fa-solid fa-robot",
         logoUrl: "assets/chatgpt-icon.svg"
     },
     {
         name: "Claude AI",
         url: "https://claude.ai/",
-        desc: "Đối thủ đáng gờm của ChatGPT, code rất thông minh.",
+        desc: "Trợ lý AI của Anthropic nổi bật ở khả năng suy luận, đọc hiểu tài liệu dài và hỗ trợ viết code.",
         category: "ai",
-        icon: "fa-solid fa-robot",
         logoUrl: "assets/claude-ai-icon.svg"
     },
     {
         name: "Gemini",
         url: "https://gemini.google.com/",
-        desc: "Mô hình ngôn ngữ lớn (LLM) đa phương thức mạnh mẽ của Google.",
+        desc: "Trợ lý AI đa phương thức của Google trên nền web, hỗ trợ văn bản, hình ảnh và lập trình.",
         category: "ai",
-        icon: "fa-solid fa-sparkles",
         logoUrl: "assets/google-gemini-icon.svg"
     },
     {
         name: "Perplexity",
         url: "https://www.perplexity.ai/",
-        desc: "Công cụ tìm kiếm thông tin thời gian thực bằng AI.",
+        desc: "Công cụ tìm kiếm và tổng hợp thông tin thời gian thực dựa trên AI, có trích dẫn nguồn.",
         category: "ai",
-        icon: "fa-solid fa-magnifying-glass",
         logoUrl: "assets/perplexity-ai-icon.svg"
     },
     {
@@ -407,7 +361,6 @@ const RESOURCES = [
         url: "https://aistudio.google.com/",
         desc: "Môi trường phát triển trên web cho phép thử nghiệm và xây dựng ứng dụng nhanh với các mô hình Gemini của Google.",
         category: "ai",
-        icon: "fa-brands fa-google",
         logoUrl: "assets/google-ai-studio-icon.svg"
     },
 
@@ -415,9 +368,8 @@ const RESOURCES = [
     {
         name: "Visual Studio Code",
         url: "https://code.visualstudio.com/",
-        desc: "Editor miễn phí, nhẹ và mạnh nhất hiện nay.",
+        desc: "Trình soạn thảo mã nguồn miễn phí, nhẹ và phổ biến với hệ sinh thái extension phong phú.",
         category: "ide",
-        icon: "fa-solid fa-code",
         logoUrl: "assets/vs-code-svgrepo-com.svg"
     },
     {
@@ -425,79 +377,69 @@ const RESOURCES = [
         url: "https://vscodium.com/",
         desc: "Bản build mã nguồn mở hoàn toàn của VS Code, loại bỏ telemetry theo dõi người dùng.",
         category: "ide",
-        icon: "fa-solid fa-code",
         logoUrl: "assets/Vscodium--Streamline-Simple-Icons.svg"
     },
     {
         name: "Cursor AI",
-        url: "https://cursor.sh/",
-        desc: "Trình soạn thảo mã nguồn tích hợp AI sâu, có khả năng hiểu toàn bộ dự án của bạn.",
+        url: "https://cursor.com/",
+        desc: "Trình soạn thảo mã nguồn tích hợp AI sâu, có khả năng hiểu ngữ cảnh toàn bộ dự án.",
         category: "ide",
-        icon: "fa-solid fa-robot",
         logoUrl: "assets/cursor-ai-code-icon.svg"
     },
     {
         name: "Visual Studio",
         url: "https://visualstudio.microsoft.com/",
-        desc: "IDE chuyên nghiệp cho .NET và C++.",
+        desc: "IDE đầy đủ tính năng của Microsoft dành cho phát triển ứng dụng .NET và C++.",
         category: "ide",
-        icon: "fa-brands fa-windows",
         logoUrl: "assets/visual-studio-svgrepo-com.svg"
     },
     {
         name: "Sublime Text",
         url: "https://www.sublimetext.com/",
-        desc: "Editor siêu nhẹ, khởi động tức thì.",
+        desc: "Trình soạn thảo mã nguồn gọn nhẹ, tốc độ khởi động và tìm kiếm tệp nhanh.",
         category: "ide",
-        icon: "fa-solid fa-file-code",
         logoUrl: "assets/sublime-text-icon.svg"
     },
     {
         name: "IntelliJ IDEA",
         url: "https://www.jetbrains.com/idea/",
-        desc: "IDE tốt nhất thế giới cho Java.",
+        desc: "IDE chuyên sâu của JetBrains dành cho Java, Kotlin và các ngôn ngữ trên nền tảng JVM.",
         category: "ide",
-        icon: "fa-brands fa-java",
         logoUrl: "assets/intellij-idea-ide-icon.svg"
     },
     {
         name: "PyCharm",
         url: "https://www.jetbrains.com/pycharm/",
-        desc: "IDE Python tốt nhất cho Data Science và Web.",
+        desc: "IDE chuyên dụng của JetBrains dành cho Python, khoa học dữ liệu và phát triển web.",
         category: "ide",
-        icon: "fa-brands fa-python",
         logoUrl: "assets/pycharm-icon.svg"
     },
     {
         name: "WebStorm",
         url: "https://www.jetbrains.com/webstorm/",
-        desc: "IDE chuyên dụng cho Web Frontend (JS/TS).",
+        desc: "IDE chuyên dụng của JetBrains cho phát triển web JavaScript và TypeScript.",
         category: "ide",
-        icon: "fa-brands fa-js",
         logoUrl: "assets/webstorm-ide-icon.svg"
     },
     {
         name: "CLion",
         url: "https://www.jetbrains.com/clion/",
-        desc: "IDE thông minh cho C và C++.",
+        desc: "IDE đa nền tảng của JetBrains dành cho lập trình C và C++.",
         category: "ide",
-        icon: "fa-solid fa-c",
         logoUrl: "assets/clion-ide-icon.svg"
     },
     {
         name: "Rider",
         url: "https://www.jetbrains.com/rider/",
-        desc: "IDE .NET thay thế hoàn hảo cho Visual Studio.",
+        desc: "IDE đa nền tảng của JetBrains dành cho .NET, C# và phát triển game với Unity/Unreal.",
         category: "ide",
-        icon: "fa-solid fa-code",
         logoUrl: "assets/rider-ide-icon.svg"
     },
     {
         name: "GoLand",
         url: "https://www.jetbrains.com/go/",
-        desc: "IDE chuyên dụng cho Go.",
+        desc: "IDE chuyên dụng của JetBrains dành cho ngôn ngữ lập trình Go.",
         category: "ide",
-        icon: "fa-brands fa-golang",
         logoUrl: "assets/goland-ide-icon.svg"
     },
     {
@@ -505,7 +447,6 @@ const RESOURCES = [
         url: "https://www.jetbrains.com/ruby/",
         desc: "IDE thông minh dành cho ngôn ngữ Ruby và framework Ruby on Rails, do JetBrains phát triển.",
         category: "ide",
-        icon: "fa-solid fa-gem",
         logoUrl: "assets/rubymine-svgrepo-com.svg"
     },
     {
@@ -513,31 +454,27 @@ const RESOURCES = [
         url: "https://www.jetbrains.com/rust/",
         desc: "IDE chuyên dụng cho ngôn ngữ lập trình Rust, được phát triển bởi JetBrains.",
         category: "ide",
-        icon: "fa-solid fa-gear",
         logoUrl: "assets/rustrover-ide-icon.svg"
     },
     {
         name: "Notepad++",
         url: "https://notepad-plus-plus.org/",
-        desc: "Huyền thoại soạn thảo text trên Windows.",
+        desc: "Trình soạn thảo văn bản và mã nguồn gọn nhẹ, mã nguồn mở dành cho Windows.",
         category: "ide",
-        icon: "fa-solid fa-file-code",
         logoUrl: "assets/icons8-notepad++.svg"
     },
     {
         name: "Postman",
         url: "https://www.postman.com/",
-        desc: "Công cụ test API phổ biến nhất.",
+        desc: "Nền tảng hỗ trợ thiết kế, gửi yêu cầu và kiểm thử API một cách trực quan.",
         category: "ide",
-        icon: "fa-solid fa-paper-plane",
         logoUrl: "assets/postman-icon-svgrepo-com.svg"
     },
     {
         name: "Figma",
         url: "https://www.figma.com/",
-        desc: "Công cụ thiết kế UI/UX trên trình duyệt, tiêu chuẩn vàng cho sự cộng tác thiết kế.",
+        desc: "Công cụ thiết kế giao diện UI/UX chạy trên trình duyệt, hỗ trợ cộng tác thời gian thực.",
         category: "ide",
-        icon: "fa-brands fa-figma",
         logoUrl: "assets/figma-svgrepo-com.svg"
     }
 ];
