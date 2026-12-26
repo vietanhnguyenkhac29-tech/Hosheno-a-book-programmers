@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hosheno">
+  <rect width="64" height="64" rx="14" fill="#2c3e50"/>
+  <path d="M16 17c0-2.2 1.8-4 4-4h12c3.5 0 6.5 1.7 8 4.4V49c-1.5-2-4.5-3.4-8-3.4H20c-2.2 0-4-1.8-4-4V17z" fill="#fdfaf3" opacity="0.95"/>
+  <path d="M48 17c0-2.2-1.8-4-4-4H32c-3.5 0-6.5 1.7-8 4.4V49c1.5-2 4.5-3.4 8-3.4h12c2.2 0 4-1.8 4-4V17z" fill="#f1c40f" opacity="0.95"/>
+  <line x1="32" y1="17" x2="32" y2="49" stroke="#2c3e50" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

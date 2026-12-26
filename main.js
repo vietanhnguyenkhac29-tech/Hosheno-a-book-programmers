@@ -1,552 +1,442 @@
-const resources = [
-    // --- BASIC KNOWLEDGE (Nền tảng) ---
-    {
-        name: "World Wide Web (WWW)",
-        url: "https://lptech.asia/kien-thuc/www-la-gi-tong-quan-kien-thuc-ve-world-wide-web",
-        desc: "Hệ thống thông tin toàn cầu gồm các trang web được liên kết qua Internet bằng siêu văn bản.",
-        category: "basic knowledge",
-        icon: "fa-solid fa-globe",
-        logoUrl: "assets/internet-www-svgrepo-com.svg",
-    },
-    {
-        name: "Internet",
-        url: "https://lptech.asia/kien-thuc/internet-la-gi-tong-quan-kien-thuc",
-        desc: "Mạng lưới kết nối hàng tỷ thiết bị trên toàn cầu, nền tảng cơ sở để truyền tải thông tin.",
-        category: "basic knowledge",
-        icon: "fa-solid fa-wifi",
-        logoUrl: "assets/wifi-svgrepo-com.svg",
-    },
-    {
-        name: "HTTP/HTTPS",
-        url: "https://cystack.net/vi/blog/http-va-https-la-gi",
-        desc: "Giao thức truyền tải siêu văn bản, quy định cách dữ liệu được gửi giữa trình duyệt và server.",
-        category: "basic knowledge",
-        icon: "fa-solid fa-lock",
-        logoUrl: "assets/laptop-http-svgrepo-com.svg",
-    },
-    {
-        name: "API",
-        url: "https://giangtester.com/wp-content/uploads/2019/12/API-Testing-giang-nguyen-2020.pdf",
-        desc: "Giao diện lập trình ứng dụng, cho phép các phần mềm tương tác và trao đổi dữ liệu với nhau.",
-        category: "basic knowledge",
-        icon: "fa-solid fa-gears",
-        logoUrl: "assets/api-interface-svgrepo-com.svg",
-    },
-    {
-        name: "Computer Components",
-        url: "https://vi.wikipedia.org/wiki/Ph%E1%BA%A7n_c%E1%BB%A9ng_m%C3%A1y_t%C3%ADnh#M%C3%A1y_t%C3%ADnh_c%C3%A1_nh%C3%A2n",
-        desc: "Kiến thức về phần cứng: CPU, RAM, Disk... giúp tối ưu hóa hiệu suất khi viết code.",
-        category: "basic knowledge",
-        icon: "fa-solid fa-microchip",
-        logoUrl: "assets/computer-device-hardware-svgrepo-com.svg",
-    },
-   // --- FRONTEND (Giao diện người dùng) ---
-    {
-        name: "HTML",
-        url: "https://developer.mozilla.org/en-US/docs/Web/HTML",
-        desc: "Ngôn ngữ đánh dấu siêu văn bản, là 'khung xương' xây dựng nên cấu trúc trang web.",
-        category: "frontend",
-        icon: "fa-brands fa-html5",
-        logoUrl: "assets/html-1.svg"
-    },
-    {
-        name: "CSS",
-        url: "https://developer.mozilla.org/en-US/docs/Web/CSS",
-        desc: "Ngôn ngữ định kiểu, giúp trang trí giao diện, màu sắc và bố cục (layout) cho website.",
-        category: "frontend",
-        icon: "fa-brands fa-css3",
-        logoUrl: "assets/css-3.svg"
-    },
-    {
-        name: "JavaScript",
-        url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
-        desc: "Ngôn ngữ lập trình cốt lõi tạo nên sự tương tác và xử lý logic phía trình duyệt.",
-        category: "frontend",
-        icon: "fa-brands fa-js",
-        logoUrl: "assets/javascript-1.svg"
-    },
-    {
-        name: "TypeScript",
-        url: "https://www.typescriptlang.org/",
-        desc: "Siêu tập của JavaScript, bổ sung kiểu dữ liệu (static typing) giúp giảm thiểu lỗi code.",
-        category: "frontend",
-        icon: "fa-solid fa-code",
-        logoUrl: "assets/typescript-2.svg"
-    },
-    // Framework//
-    {
-        name: "React.js",
-        url: "https://react.dev/",
-        desc: "Thư viện JavaScript của Meta dùng để xây dựng giao diện người dùng dựa trên Component.",
-        category: "frontend",
-        icon: "fa-brands fa-react",
-        logoUrl: "assets/react-svgrepo-com.svg"
-    },
-    {
-        name: "Vue.js",
-        url: "https://vuejs.org/",
-        desc: "Framework linh hoạt, nhẹ và có tài liệu hướng dẫn cực kỳ thân thiện cho người mới.",
-        category: "frontend",
-        icon: "fa-brands fa-vuejs",
-        logoUrl: "assets/vue-svgrepo-com.svg"
-    },
-    {
-        name: "Angular",
-        url: "https://angular.io/",
-        desc: "Framework mạnh mẽ cho ứng dụng doanh nghiệp lớn.",
-        category: "frontend",
-        icon: "fa-brands fa-angular",
-        logoUrl: "assets/angular-icon-svgrepo-com.svg"
-    },
-    {
-        name: "Tailwind CSS",
-        url: "https://tailwindcss.com/",
-        desc: "Utility-first CSS framework giúp thiết kế giao diện cực nhanh bằng các class dựng sẵn.",
-        category: "frontend",
-        icon: "fa-solid fa-wind",
-        logoUrl: "assets/tailwind-css-2.svg"
-    },
-    {
-        name: "Sass/SCSS",
-        url: "https://sass-lang.com/",
-        desc: "CSS Preprocessor giúp code CSS gọn gàng hơn.",
-        category: "frontend",
-        icon: "fa-brands fa-sass",
-        logoUrl: "assets/sass-svgrepo-com.svg"
-    },
-   {
-        name: "Next.js",
-        url: "https://nextjs.org/",
-        desc: "React Framework hàng đầu hỗ trợ SSR (Server Side Rendering) và tối ưu SEO vượt trội.",
-        category: "frontend",
-        icon: "fa-solid fa-n", 
-        logoUrl: "assets/nextjs-icon-svgrepo-com.svg"
-    },
+/**
+ * HOSHENO APP CONTROLLER
+ * Render Mục lục & các trang tài nguyên từ `data/resources.js`,
+ * xử lý Tìm kiếm / Lọc, Yêu thích (Bookmark), Dark Mode và Modal.
+ */
 
-    // --- BACKEND ---
-    {
-        name: "Java",
-        url: "https://www.java.com/",
-        desc: "Ngôn ngữ hướng đối tượng mạnh mẽ, tiêu chuẩn cho các hệ thống ngân hàng và doanh nghiệp.",
-        category: "backend",
-        icon: "fa-brands fa-java",
-        logoUrl: "assets/java-svgrepo-com.svg"
-    },
-    {
-        name: "Spring Boot",
-        url: "https://spring.io/",
-        desc: "Hệ sinh thái Java giúp phát triển Microservices và ứng dụng Backend nhanh chóng, bảo mật.",
-        category: "backend",
-        icon: "fa-solid fa-leaf",
-        logoUrl: "assets/spring-boot-1.svg"
-    },
-    {
-        name: "PHP",
-        url: "https://www.php.net/",
-        desc: "Ngôn ngữ kịch bản phía server phổ biến, cốt lõi của WordPress.",
-        category: "backend",
-        icon: "fa-brands fa-php",
-        logoUrl: "assets/php-programming-language-icon.svg"
-    },
-   {
-        name: "Node.js",
-        url: "https://nodejs.org/",
-        desc: "Môi trường chạy JavaScript trên máy chủ (Server-side), phù hợp cho ứng dụng thời gian thực.",
-        category: "backend",
-        icon: "fa-brands fa-node",
-        logoUrl: "assets/node-js-svgrepo-com.svg"
-    },
-    {
-        name: "Python",
-        url: "https://www.python.org/",
-        desc: "Cú pháp đơn giản như tiếng Anh, là lựa chọn số 1 cho AI, Data Science và Backend nhanh.",
-        category: "backend",
-        icon: "fa-brands fa-python",
-        logoUrl: "assets/python-5.svg"
-    },
-    {
-        name: "C++",
-        url: "https://isocpp.org/",
-        desc: "Hiệu suất tối đa, dùng cho Game engine và Hệ điều hành.",
-        category: "backend",
-        icon: "fa-solid fa-code",
-        logoUrl: "assets/c.svg" 
-    },
-    {
-        name: "C Language",
-        url: "https://en.cppreference.com/w/c",
-        desc: "Ngôn ngữ lập trình cấu trúc, nền tảng của khoa học máy tính.",
-        category: "backend",
-        icon: "fa-solid fa-c",
-        logoUrl: "assets/c-1.svg"
-    },
-    {
-        name: "C#",
-        url: "https://learn.microsoft.com/dotnet/csharp/",
-        desc: "Ngôn ngữ chủ lực của Microsoft và .NET.",
-        category: "backend",
-        icon: "fa-brands fa-microsoft",
-        logoUrl: "assets/c--4.svg"
-    },
-    {
-        name: "Go (Golang)",
-        url: "https://go.dev/",
-        desc: "Ngôn ngữ của Google, nổi tiếng với khả năng xử lý đồng thời (concurrency) cực cao.",
-        category: "backend",
-        icon: "fa-brands fa-golang",
-        logoUrl: "assets/go-svgrepo-com.svg"
-    },
-    {
-        name: "Ruby",
-        url: "https://www.ruby-lang.org/",
-        desc: "Ngôn ngữ thanh lịch, dễ đọc, cốt lõi của Ruby on Rails.",
-        category: "backend",
-        icon: "fa-solid fa-gem",
-        logoUrl: "assets/ruby-svgrepo-com.svg"
-    },
+const BOOKMARKS_KEY = 'hosheno_bookmarks';
+const THEME_KEY = 'hosheno_theme';
+const ITEMS_PER_PAGE = 5;
 
-    // --- DATABASE (Danh mục mới) ---
-    {
-        name: "MySQL",
-        url: "https://www.mysql.com/",
-        desc: "Hệ quản trị CSDL quan hệ (RDBMS) mã nguồn mở phổ biến nhất cho các ứng dụng web.",
-        category: "database",
-        icon: "fa-solid fa-database",
-        logoUrl: "assets/mysql-icon.svg"
-    },
-    {
-        name: "PostgreSQL",
-        url: "https://www.postgresql.org/",
-        desc: "Database quan hệ mạnh mẽ, hỗ trợ tính năng nâng cao.",
-        category: "database",
-        icon: "fa-solid fa-database",
-        logoUrl: "assets/postgresql-icon.svg"
-    },
-    {
-        name: "MongoDB",
-        url: "https://www.mongodb.com/",
-        desc: "CSDL NoSQL lưu trữ dưới dạng document (JSON), cho phép mở rộng linh hoạt.",
-        category: "database",
-        icon: "fa-solid fa-leaf",
-        logoUrl: "assets/mongodb-svgrepo-com.svg" 
-    },
-    {
-        name: "Redis",
-        url: "https://redis.io/",
-        desc: "Hệ thống lưu trữ dữ liệu trên RAM, dùng để làm Cache tăng tốc độ ứng dụng tức thì.",
-        category: "database",
-        icon: "fa-solid fa-bolt",
-        logoUrl: "assets/redis-svgrepo-com.svg"
-    },
+const FALLBACK_SVG =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23334155' font-family='sans-serif' font-size='12' font-weight='bold'%3EDev%3C/text%3E%3C/svg%3E";
 
-    // --- MOBILE ---
-    {
-        name: "React Native",
-        url: "https://reactnative.dev/",
-        desc: "Code một lần chạy được cả iOS và Android.",
-        category: "mobile",
-        icon: "fa-brands fa-react",
-        logoUrl: "assets/react-svgrepo-com.svg" 
-    },
-    {
-        name: "Swift",
-        url: "https://developer.apple.com/swift/",
-        desc: "Ngôn ngữ native để phát triển cho hệ sinh thái Apple.",
-        category: "mobile",
-        icon: "fa-brands fa-apple",
-        logoUrl: "assets/swift-svgrepo-com.svg"
-    },
-    {
-        name: "Flutter",
-        url: "https://flutter.dev/",
-        desc: "UI Toolkit của Google build app đẹp và mượt. ",
-        category: "mobile",
-        icon: "fa-brands fa-google",
-        logoUrl: "assets/flutter-svgrepo-com.svg"
-    },
+let categoryPageMap = new Map();
+let resourceLocationMap = new Map();
 
-    // --- DEVOPS & INFRA ---
-    {
-        name: "Git",
-        url: "https://git-scm.com/",
-        desc: "Công cụ quản lý phiên bản code không thể thiếu.",
-        category: "devops",
-        icon: "fa-brands fa-git-alt",
-        logoUrl: "assets/git-svgrepo-com.svg"
-    },
-    {
-        name: "GitHub",
-        url: "https://github.com/",
-        desc: "Mạng xã hội cho lập trình viên lưu trữ code.",
-        category: "devops",
-        icon: "fa-brands fa-github",
-        logoUrl: "assets/github-svgrepo-com.svg"
-    },
-   {
-        name: "Docker",
-        url: "https://www.docker.com/",
-        desc: "Công nghệ Container hóa giúp đóng gói và vận hành ứng dụng đồng nhất trên mọi môi trường.",
-        category: "devops",
-        icon: "fa-brands fa-docker",
-        logoUrl: "assets/docker-svgrepo-com.svg"
-    },
-    {
-        name: "Linux",
-        url: "https://www.linux.org/",
-        desc: "Hệ điều hành mã nguồn mở, nền tảng của server.",
-        category: "devops",
-        icon: "fa-brands fa-linux",
-        logoUrl: "assets/linux-svgrepo-com.svg"
-    },
-    {
-        name: "AWS",
-        url: "https://aws.amazon.com/",
-        desc: "Dịch vụ điện toán đám mây của Amazon với hàng trăm tính năng cho lưu trữ và máy chủ.",
-        category: "devops",
-        icon: "fa-brands fa-aws",
-        logoUrl: "assets/aws-svgrepo-com.svg",
-    },
+const escapeHTML = (value) =>
+    String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
-    // --- AI ---
-    {
-        name: "ChatGPT",
-        url: "https://chatgpt.com/",
-        desc: "AI chatbot thay đổi thế giới của OpenAI.",
-        category: "ai",
-        icon: "fa-solid fa-robot",
-        logoUrl: "assets/chatgpt-icon.svg"
-    },
-    {
-        name: "Claude AI",
-        url: "https://claude.ai/",
-        desc: "Đối thủ đáng gờm của ChatGPT, code rất thông minh.",
-        category: "ai",
-        icon: "fa-solid fa-robot",
-        logoUrl: "assets/claude-ai-icon.svg"
-    },
-   {
-        name: "Gemini",
-        url: "https://gemini.google.com/",
-        desc: "Mô hình ngôn ngữ lớn (LLM) đa phương thức mạnh mẽ nhất hiện nay từ Google.",
-        category: "ai",
-        icon: "fa-solid fa-sparkles",
-        logoUrl: "assets/google-gemini-icon.svg" 
-    },
-    {
-        name: "Perplexity",
-        url: "https://www.perplexity.ai/",
-        desc: "Công cụ tìm kiếm thông tin thời gian thực bằng AI.",
-        category: "ai",
-        icon: "fa-solid fa-magnifying-glass",
-        logoUrl: "assets/perplexity-ai-icon.svg"
-    },
-    {
-        name:"Google AI studio",
-        url: "https://cloud.google.com/ai-platform",
-        desc:"Google AI Studio là một môi trường phát triển tích hợp (IDE) dựa trên web. Nó cho phép các nhà phát triển nhanh chóng xây dựng và thử nghiệm các mô hình ngôn ngữ lớn (LLMs) từ gia đình Gemini của Google.",
-        category: "ai",
-        icon: "fa-brands fa-google",
-        logoUrl: "assets/google-ai-studio-icon.svg"
-     },
-// --- IDE & TOOLS ---
-    {
-        name: "Visual Studio Code",
-        url: "https://code.visualstudio.com/",
-        desc: "Editor miễn phí, nhẹ và mạnh nhất hiện nay.",
-        category: "ide",
-        icon: "fa-solid fa-code",
-        logoUrl: "assets/vs-code-svgrepo-com.svg"
-    },
-    {
-        name: "Cursor AI",
-        url: "https://cursor.sh/",
-        desc: "Trình soạn thảo mã nguồn tích hợp AI sâu, có khả năng hiểu toàn bộ dự án của bạn.",
-        category: "ide",
-        icon: "fa-solid fa-robot",
-        logoUrl: "assets/cursor-ai-code-icon.svg"
-    },
-    {
-        name: "Visual Studio",
-        url: "https://visualstudio.microsoft.com/",
-        desc: "IDE chuyên nghiệp cho .NET và C++.",
-        category: "ide",
-        icon: "fa-brands fa-windows",
-        logoUrl: "assets/visual-studio-svgrepo-com.svg"
-    },
-    {
-        name: "Sublime Text",
-        url: "https://www.sublimetext.com/",
-        desc: "Editor siêu nhẹ, khởi động tức thì.",
-        category: "ide",
-        icon: "fa-solid fa-file-code",
-        logoUrl: "assets/sublime-text-icon.svg"
-    },
-    {
-        name: "IntelliJ IDEA",
-        url: "https://www.jetbrains.com/idea/",
-        desc: "IDE tốt nhất thế giới cho Java.",
-        category: "ide",
-        icon: "fa-brands fa-java",
-        logoUrl: "assets/intellij-idea-ide-icon.svg"
-    },
-    {
-        name: "PyCharm",
-        url: "https://www.jetbrains.com/pycharm/",
-        desc: "IDE Python tốt nhất cho Data Science và Web.",
-        category: "ide",
-        icon: "fa-brands fa-python",
-        logoUrl: "assets/pycharm-icon.svg"
-    },
-    {
-        name: "WebStorm",
-        url: "https://www.jetbrains.com/webstorm/",
-        desc: "IDE chuyên dụng cho Web Frontend (JS/TS).",
-        category: "ide",
-        icon: "fa-brands fa-js",
-        logoUrl: "assets/webstorm-ide-icon.svg"
-    },
-    {
-        name: "CLion",
-        url: "https://www.jetbrains.com/clion/",
-        desc: "IDE thông minh cho C và C++.",
-        category: "ide",
-        icon: "fa-solid fa-c",
-        logoUrl: "assets/clion-ide-icon.svg"
-    },
-    {
-        name: "Rider",
-        url: "https://www.jetbrains.com/rider/",
-        desc: "IDE .NET thay thế hoàn hảo cho Visual Studio.",
-        category: "ide",
-        icon: "fa-solid fa-code",
-        logoUrl: "assets/rider-ide-icon.svg"
-    },
-    {
-        name: "GoLand",
-        url: "https://www.jetbrains.com/go/",
-        desc: "IDE chuyên dụng cho Go.",
-        category: "ide",
-        icon: "fa-brands fa-golang",
-        logoUrl: "assets/goland-ide-icon.svg"
-    },
-    {
-        name: "RubyMine",
-        url: "https://www.jetbrains.com/ruby/",
-        desc: "RubyMine là một Môi trường phát triển tích hợp (IDE) thông minh dành cho ngôn ngữ lập trình Ruby và framework Ruby on Rails, do JetBrains phát triển.",
-        category: "ide",
-        icon: "fa-solid fa-gem",
-        logoUrl: "assets/rubymine-svgrepo-com.svg"
-    },
-    {
-        name: "RustRover",
-        url: "https://www.jetbrains.com/rust/",
-        desc: "RustRover là một môi trường phát triển tích hợp (IDE) chuyên dụng cho ngôn ngữ lập trình Rust, được phát triển bởi JetBrains.",
-        category: "ide",
-        icon: "fa-solid fa-gear",
-        logoUrl: "assets/rustrover-ide-icon.svg"
-    },
-    {
-        name: "Notepad++",
-        url: "https://notepad-plus-plus.org/",
-        desc: "Huyền thoại soạn thảo text trên Windows.",
-        category: "ide",
-        icon: "fa-solid fa-file-code",
-        logoUrl: "assets/icons8-notepad++.svg"
-    },
-    // API TEST//
-    {
-        name: "Postman",
-        url: "https://www.postman.com/",
-        desc: "Công cụ test API phổ biến nhất.",
-        category: "ide",
-        icon: "fa-solid fa-paper-plane",
-        logoUrl: "assets/postman-icon-svgrepo-com.svg"
-    },
-    // UI/UX designs
-    {
-        name: "Figma",
-        url: "https://www.figma.com/",
-        desc: "Công cụ thiết kế UI/UX trên trình duyệt, tiêu chuẩn vàng cho sự cộng tác thiết kế.",
-        category: "ide",
-        icon: "fa-brands fa-figma",
-        logoUrl: "assets/figma-svgrepo-com.svg"
-    },
-];
+const getCategoryMeta = (id) =>
+    CATEGORIES.find((c) => c.id === id) || { id, label: id, icon: 'fa-solid fa-folder' };
+
+// --- BOOKMARKS ---
+function getBookmarks() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function saveBookmarks(list) {
+    try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list)); } catch (_) {}
+}
+
+function updateBookmarkUI(animatedName = null) {
+    const bookmarks = getBookmarks();
+    const countEl = document.getElementById('bookmarkCount');
+    if (countEl) countEl.textContent = String(bookmarks.length);
+
+    document.querySelectorAll('.bookmark-btn[data-bookmark-name]').forEach((btn) => {
+        const name = btn.getAttribute('data-bookmark-name');
+        const active = bookmarks.includes(name);
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.innerHTML = `<i class="fa-${active ? 'solid' : 'regular'} fa-bookmark" aria-hidden="true"></i>`;
+        btn.title = active ? 'Bỏ lưu' : 'Lưu tài nguyên';
+
+        if (animatedName && name === animatedName) {
+            btn.classList.remove('pop');
+            void btn.offsetWidth;
+            btn.classList.add('pop');
+        }
+    });
+}
+
+function toggleBookmark(name) {
+    const list = getBookmarks();
+    const idx = list.indexOf(name);
+    if (idx === -1) list.push(name);
+    else list.splice(idx, 1);
+    saveBookmarks(list);
+    updateBookmarkUI(name);
+    renderBookmarksModal();
+}
+
+function renderBookmarksModal() {
+    const container = document.getElementById('bookmarksList');
+    if (!container) return;
+    const bookmarks = getBookmarks();
+
+    if (bookmarks.length === 0) {
+        container.innerHTML = `<p class="search-empty">Bạn chưa lưu tài nguyên nào. Nhấn biểu tượng <i class="fa-regular fa-bookmark" aria-hidden="true"></i> ở mỗi công nghệ để lưu lại!</p>`;
+        return;
+    }
+
+    container.innerHTML = bookmarks
+        .map((name) => {
+            const item = RESOURCES.find((r) => r.name === name);
+            if (!item) return '';
+            const cat = getCategoryMeta(item.category);
+            return `
+            <div class="bookmark-row">
+                <div class="bookmark-row-main" data-jump-resource="${escapeHTML(item.name)}">
+                    <img src="${escapeHTML(item.logoUrl)}" alt="${escapeHTML(item.name)}" loading="lazy">
+                    <div>
+                        <strong>${escapeHTML(item.name)}</strong>
+                        <span>${escapeHTML(cat.label)}</span>
+                    </div>
+                </div>
+                <button type="button" class="bookmark-btn active" data-remove-bookmark="${escapeHTML(item.name)}" aria-label="Bỏ lưu ${escapeHTML(item.name)}">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                </button>
+            </div>`;
+        })
+        .join('');
+
+    container.querySelectorAll('[data-jump-resource]').forEach((el) => {
+        el.addEventListener('click', () => {
+            closeAllModals();
+            jumpToResource(el.getAttribute('data-jump-resource'));
+        });
+    });
+
+    container.querySelectorAll('[data-remove-bookmark]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleBookmark(btn.getAttribute('data-remove-bookmark')));
+    });
+}
+
+// --- BUILD BOOK PAGES ---
+function buildContentFaces() {
+    const faces = [{ type: 'toc', category: { id: 'toc', label: 'Mục lục', icon: 'fa-solid fa-list' } }];
+
+    CATEGORIES.forEach((cat) => {
+        const items = RESOURCES.filter((r) => r.category === cat.id);
+        if (items.length === 0) return;
+        const totalParts = Math.ceil(items.length / ITEMS_PER_PAGE);
+        for (let i = 0; i < totalParts; i++) {
+            faces.push({
+                type: 'category',
+                category: cat,
+                part: i + 1,
+                totalParts,
+                items: items.slice(i * ITEMS_PER_PAGE, (i + 1) * ITEMS_PER_PAGE)
+            });
+        }
+    });
+
+    return faces;
+}
+
+function createResourceHTML(item) {
+    const name = escapeHTML(item.name);
+    return `
+    <article class="resource-item" data-resource-name="${name}">
+        <div class="resource-logo">
+            <img src="${escapeHTML(item.logoUrl)}" alt="${name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'">
+        </div>
+        <div class="resource-info">
+            <div class="resource-title-row">
+                <h3>${name}</h3>
+                <button type="button" class="bookmark-btn" data-bookmark-name="${name}" aria-label="Lưu ${name}" aria-pressed="false">
+                    <i class="fa-regular fa-bookmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p>${escapeHTML(item.desc)}</p>
+            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">
+                Truy cập <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    </article>`;
+}
+
+function createFaceHTML(face, displayPageNum) {
+    if (!face) {
+        return `
+        <div class="page-content intro-page">
+            <h2>Ghi chú</h2>
+            <p>Cảm ơn bạn đã đồng hành cùng <strong>Hosheno</strong>! Bạn có thể đóng góp thêm công nghệ hoặc tài liệu hữu ích trên GitHub.</p>
+        </div>
+        <div class="page-number">Trang ${displayPageNum}</div>`;
+    }
+
+    if (face.type === 'toc') {
+        const rows = CATEGORIES.map((cat) => {
+            const count = RESOURCES.filter((r) => r.category === cat.id).length;
+            const info = categoryPageMap.get(cat.id);
+            return `
+            <button type="button" class="toc-item" data-toc-cat="${escapeHTML(cat.id)}">
+                <span class="toc-item-left">
+                    <i class="${escapeHTML(cat.icon)}" aria-hidden="true"></i>
+                    <span>${escapeHTML(cat.label)}</span>
+                </span>
+                <span class="toc-item-right">${count} mục · Tr. ${info ? info.displayPage : '?'}</span>
+            </button>`;
+        }).join('');
+
+        return `
+        <div class="page-content">
+            <div class="page-header">
+                <h2><i class="fa-solid fa-list" aria-hidden="true"></i> Mục lục</h2>
+                <span class="search-result-page">${RESOURCES.length} công nghệ</span>
+            </div>
+            <div class="toc-list">${rows}</div>
+        </div>
+        <div class="page-number">Mục lục</div>`;
+    }
+
+    const part = face.totalParts > 1 ? ` (${face.part}/${face.totalParts})` : '';
+    return `
+    <div class="page-content">
+        <div class="page-header">
+            <h2><i class="${escapeHTML(face.category.icon)}" aria-hidden="true"></i> ${escapeHTML(face.category.label)}${part}</h2>
+            <span class="search-result-page">Tr. ${displayPageNum}</span>
+        </div>
+        ${face.items.map(createResourceHTML).join('')}
+    </div>
+    <div class="page-number">Trang ${displayPageNum}</div>`;
+}
+
 function initBookContent() {
     const container = document.getElementById('dynamic-pages');
     if (!container) return;
 
-    const itemsPerPage = 6; 
-    const totalResources = resources.length;
+    categoryPageMap = new Map();
+    resourceLocationMap = new Map();
+    const faces = buildContentFaces();
+
+    faces.forEach((face, idx) => {
+        const sheetNum = Math.floor(idx / 2) + 2;
+        const pageId = `p${Math.floor(idx / 2) + 1}`;
+        const side = idx % 2 === 0 ? 'front' : 'back';
+        if (face.type === 'category') {
+            if (!categoryPageMap.has(face.category.id)) {
+                categoryPageMap.set(face.category.id, { pageId, side, sheetNum, displayPage: idx });
+            }
+            face.items.forEach((item) => {
+                resourceLocationMap.set(item.name, { pageId, side, sheetNum, displayPage: idx });
+            });
+        }
+    });
+
     let html = '';
-    let resourceIndex = 0;
-    let pageId = 1; 
-
-    while (resourceIndex < totalResources) {
-        // Tạo div.page
-        html += `<div class="page" id="p${pageId}">`;
-        
-        // --- Mặt trước ---
-        html += `<div class="front">
-                    <div class="page-content">
-                        <h2>Tài nguyên (Trang ${pageId*2 - 1})</h2>`;
-        
-        for (let i = 0; i < itemsPerPage && resourceIndex < totalResources; i++) {
-            html += createResourceHTML(resources[resourceIndex]);
-            resourceIndex++;
-        }
-        
-        html += `   </div>
-                    <div class="page-number">${pageId*2 - 1}</div>
-                 </div>`;
-
-        // --- Mặt sau ---
-        html += `<div class="back">
-                    <div class="page-content">
-                         <h2>Tài nguyên (Trang ${pageId*2})</h2>`;
-        
-        for (let i = 0; i < itemsPerPage && resourceIndex < totalResources; i++) {
-            html += createResourceHTML(resources[resourceIndex]);
-            resourceIndex++;
-        }
-
-        html += `   </div>
-                    <div class="page-number">${pageId*2}</div>
-                 </div>`;
-        
-        html += `</div>`; // Đóng .page
-        pageId++;
+    for (let i = 0; i < faces.length; i += 2) {
+        const front = faces[i];
+        const back = faces[i + 1] || null;
+        html += `
+        <div class="page" id="p${Math.floor(i / 2) + 1}">
+            <div class="front" data-page-label="${escapeHTML(front.type === 'toc' ? 'Mục lục' : front.category.label)}">
+                ${createFaceHTML(front, i)}
+            </div>
+            <div class="back" data-page-label="${escapeHTML(back ? back.category.label : 'Ghi chú')}">
+                ${createFaceHTML(back, i + 1)}
+            </div>
+        </div>`;
     }
 
-    // Inject HTML vào DOM
     container.innerHTML = html;
-    
-    // QUAN TRỌNG: Gọi hàm logic từ Book.js ngay sau khi tạo xong DOM
-    if (typeof refreshBookLogic === 'function') {
-        refreshBookLogic();
+
+    document.querySelector('#p0 > .front')?.setAttribute('data-page-label', 'Bìa trước');
+    document.querySelector('#p0 > .back')?.setAttribute('data-page-label', 'Lời mở đầu');
+    document.querySelector('#p-end > .front')?.setAttribute('data-page-label', 'Lời kết');
+    document.querySelector('#p-end > .back')?.setAttribute('data-page-label', 'Bìa sau');
+
+    container.querySelectorAll('[data-toc-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const info = categoryPageMap.get(btn.getAttribute('data-toc-cat'));
+            if (info) jumpToFaceById(info.pageId, info.side);
+        });
+    });
+
+    container.querySelectorAll('[data-bookmark-name]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleBookmark(btn.getAttribute('data-bookmark-name'));
+        });
+    });
+
+    const resCount = document.getElementById('aboutResourceCount');
+    const catCount = document.getElementById('aboutCategoryCount');
+    if (resCount) resCount.textContent = String(RESOURCES.length);
+    if (catCount) catCount.textContent = String(CATEGORIES.length);
+
+    updateBookmarkUI();
+    if (typeof refreshBookLogic === 'function') refreshBookLogic();
+}
+
+function jumpToResource(name) {
+    const loc = resourceLocationMap.get(name);
+    if (loc) jumpToSheet(loc.sheetNum, name);
+}
+
+// --- SEARCH & FILTER ---
+function initSearchAndFilter() {
+    const input = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('searchClearBtn');
+    const filter = document.getElementById('categoryFilter');
+    const results = document.getElementById('searchResults');
+    if (!input || !filter || !results) return;
+
+    CATEGORIES.forEach((cat) => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = cat.label;
+        filter.appendChild(opt);
+    });
+
+    function syncClearBtn() {
+        clearBtn?.classList.toggle('hidden', !input.value.trim());
     }
+
+    function renderResults() {
+        const query = input.value.trim().toLowerCase();
+        const selectedCat = filter.value;
+        syncClearBtn();
+
+        if (!query && selectedCat === 'all') {
+            results.classList.add('hidden');
+            results.innerHTML = '';
+            return;
+        }
+
+        const matched = RESOURCES.filter((item) => {
+            const matchCat = selectedCat === 'all' || item.category === selectedCat;
+            const matchText =
+                !query ||
+                item.name.toLowerCase().includes(query) ||
+                item.desc.toLowerCase().includes(query) ||
+                item.category.toLowerCase().includes(query);
+            return matchCat && matchText;
+        });
+
+        if (matched.length === 0) {
+            results.innerHTML = `<div class="search-empty">Không tìm thấy công nghệ phù hợp với "${escapeHTML(input.value)}".</div>`;
+        } else {
+            results.innerHTML = matched
+                .slice(0, 12)
+                .map((item) => {
+                    const cat = getCategoryMeta(item.category);
+                    const loc = resourceLocationMap.get(item.name);
+                    return `
+                    <button type="button" class="search-result-item" data-pick-resource="${escapeHTML(item.name)}">
+                        <img src="${escapeHTML(item.logoUrl)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'">
+                        <div class="search-result-meta">
+                            <strong>${escapeHTML(item.name)}</strong>
+                            <span>${escapeHTML(cat.label)}</span>
+                        </div>
+                        <span class="search-result-page">Tr. ${loc ? loc.displayPage : '?'}</span>
+                    </button>`;
+                })
+                .join('');
+
+            results.querySelectorAll('[data-pick-resource]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    results.classList.add('hidden');
+                    input.value = '';
+                    filter.value = 'all';
+                    syncClearBtn();
+                    jumpToResource(btn.getAttribute('data-pick-resource'));
+                });
+            });
+        }
+
+        results.classList.remove('hidden');
+    }
+
+    input.addEventListener('input', renderResults);
+    input.addEventListener('focus', renderResults);
+    clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        syncClearBtn();
+        renderResults();
+        input.focus();
+    });
+    filter.addEventListener('change', renderResults);
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.toolbar')) results.classList.add('hidden');
+    });
 }
 
-function createResourceHTML(item) {
-    // Fallback nếu ảnh lỗi
-    const fallbackImg = 'https://via.placeholder.com/40?text=Dev';
-    
-    return `
-    <div class="resource-item">
-        <div class="resource-logo">
-            <img src="${item.logoUrl}" alt="${item.name}" onerror="this.src='${fallbackImg}'">
-        </div>
-        <div class="resource-info">
-            <h3>${item.name}</h3>
-            <p>${item.desc}</p>
-            <a href="${item.url}" target="_blank">Truy cập <i class="fa-solid fa-up-right-from-square"></i></a>
-        </div>
-    </div>
-    `;
+// --- THEME ---
+function initTheme() {
+    const toggle = document.getElementById('themeToggle');
+    try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark-mode');
+    } catch (_) {}
+
+    const syncIcon = () => {
+        if (!toggle) return;
+        const dark = document.body.classList.contains('dark-mode');
+        toggle.innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}" aria-hidden="true"></i>`;
+        toggle.title = dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối';
+    };
+
+    syncIcon();
+    toggle?.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        try { localStorage.setItem(THEME_KEY, document.body.classList.contains('dark-mode') ? 'dark' : 'light'); } catch (_) {}
+        syncIcon();
+    });
 }
 
-// Khởi chạy khi DOM load xong
+// --- MODALS & NAV ---
+const closeAllModals = () =>
+    document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+
+function openModal(id) {
+    closeAllModals();
+    document.getElementById(id)?.classList.remove('hidden');
+}
+
+function initNavAndModals() {
+    const nav = document.getElementById('mainNav');
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+
+    mobileBtn?.addEventListener('click', () => {
+        const isOpen = nav?.classList.toggle('open');
+        mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.getElementById('logoHome')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeBook();
+        nav?.classList.remove('open');
+        mobileBtn?.setAttribute('aria-expanded', 'false');
+    });
+
+    document.querySelectorAll('[data-action]').forEach((el) => {
+        el.addEventListener('click', () => {
+            const action = el.getAttribute('data-action');
+            nav?.classList.remove('open');
+            mobileBtn?.setAttribute('aria-expanded', 'false');
+
+            if (action === 'home') closeBook();
+            else if (action === 'toc') jumpToFaceById('p1', 'front');
+            else if (action === 'about') openModal('aboutModal');
+            else if (action === 'bookmarks') {
+                renderBookmarksModal();
+                openModal('bookmarksModal');
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeAllModals(); });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     initBookContent();
-
+    initSearchAndFilter();
+    initNavAndModals();
 });

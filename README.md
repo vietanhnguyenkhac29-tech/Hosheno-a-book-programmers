@@ -1,55 +1,59 @@
-# HOSHENO - Cẩm Nang Cho Người Mới Bắt Đầu Lập Trình
+# HOSHENO — Cẩm Nang Tương Tác Dành Cho Lập Trình Viên
 
-![Hosheno]
-<div class="logo">
-            <i class="fa-solid fa-book-open-reader fa-2x"></i>
-        </div>
-
-Chào mừng bạn đến với **Hosheno**, một dự án phi lợi nhuận được xây dựng với mục tiêu cung cấp một cuốn cẩm nang toàn diện, trực quan và dễ tiếp cận cho những ai đang bắt đầu hành trình bước vào thế giới lập trình. Hosheno được thiết kế dưới dạng một cuốn sách kỹ thuật số, nơi tổng hợp và chắt lọc những kiến thức, công nghệ và công cụ quan trọng nhất trong ngành công nghiệp phần mềm.
-
-## Vấn Đề Chúng Tôi Giải Quyết
-
-Thế giới lập trình rộng lớn và không ngừng thay đổi. Đối với người mới bắt đầu, việc phải đối mặt với vô số ngôn ngữ, frameworks, và các khái niệm phức tạp có thể gây choáng ngợp và khó định hướng. Rất khó để biết nên bắt đầu từ đâu, học công nghệ nào trước, và làm thế nào để kết nối các kiến thức lại với nhau.
-
-**Hosheno** ra đời để giải quyết chính vấn đề này. Thay vì để bạn lạc lối trong "ma trận" thông tin, chúng tôi mang đến một lộ trình học tập có cấu trúc, được trình bày một cách trực quan qua từng "trang sách".
+**Hosheno** là dự án mã nguồn mở phi lợi nhuận giúp người mới bước chân vào thế giới lập trình có một cuốn cẩm nang trực quan, dễ tra cứu dưới dạng **sách lật trang kỹ thuật số**.
 
 ## Tính Năng Nổi Bật
 
-*   **Giao Diện Cuốn Sách Lật Trang:** Trải nghiệm đọc độc đáo, mô phỏng một cuốn sách thật, giúp việc học trở nên thú vị và bớt khô khan.
-*   **Nội Dung Chọn Lọc, Dễ Hiểu:** Chúng tôi không cố gắng nhồi nhét tất cả mọi thứ. Thay vào đó, Hosheno tập trung vào những khái niệm cốt lõi và những công nghệ phổ biến nhất, được giải thích một cách ngắn gọn, súc tích.
-*   **Phân Loại Rõ Ràng:** Toàn bộ kiến thức được sắp xếp theo các danh mục quan trọng:
-    *   **Kiến Thức Nền Tảng:** WWW, Internet, HTTP, API...
-    *   **Frontend:** HTML, CSS, JavaScript, React, Vue, Angular...
-    *   **Backend:** Node.js, Python, Java, Go, PHP...
-    *   **Database:** MySQL, PostgreSQL, MongoDB...
-    *   **Mobile:** React Native, Swift, Flutter...
-    *   **DevOps:** Git, Docker, Linux...
-    *   **AI & Tools:** Các công cụ AI hỗ trợ, IDEs, và nhiều hơn nữa.
-*   **Liên Kết Tin Cậy:** Mỗi chủ đề đều đi kèm với các liên kết đến trang tài liệu chính thức hoặc các nguồn học liệu uy tín, giúp bạn đào sâu kiến thức khi cần.
-*   **Mã Nguồn Mở:** Toàn bộ dự án được công khai mã nguồn, là cơ hội để bạn không chỉ học về các công nghệ mà còn học cách một trang web thực tế được xây dựng.
+- **Giao diện sách lật trang 3D (Desktop) & Single-Page Mode (Mobile):** Hỗ trợ click trực tiếp lên trang, nút điều hướng, phím tắt (`←`, `→`, `Home`, `End`, `/`) và vuốt cảm ứng trái/phải trên điện thoại.
+- **Mục lục tương tác (Table of Contents):** Tổng hợp theo **10 danh mục** (63 công nghệ & công cụ):
+  - **Kiến thức nền tảng:** WWW, Internet, HTTP/HTTPS, API, Phần cứng máy tính
+  - **Frontend:** HTML, CSS, JavaScript, TypeScript, React, Vue, Angular, Tailwind CSS, Sass/SCSS, Next.js
+  - **Backend:** Java, Spring Boot, PHP, Node.js, Python, C++, C, C#, Go, Ruby
+  - **Database:** MySQL, PostgreSQL, MongoDB, Redis
+  - **Mobile:** React Native, Swift, Flutter
+  - **DevOps & Infra:** Git, GitHub, Docker, Linux, AWS
+  - **Testing & QA:** Jest, Selenium
+  - **Cybersecurity:** OWASP, Kali Linux, Wireshark
+  - **AI Tools:** ChatGPT, Claude AI, Gemini, Perplexity, Google AI Studio
+  - **IDE & Tools:** VS Code, VSCodium, Cursor AI, Visual Studio, Sublime Text, bộ JetBrains IDE, Notepad++, Postman, Figma
+- **Tìm kiếm & lọc theo danh mục:** Gõ nhanh (hoặc nhấn `/`) để tìm công nghệ và nhảy thẳng đến trang chứa nó.
+- **Yêu thích (Bookmark) & Đọc tiếp:** Lưu tài nguyên yêu thích và ghi nhớ tờ sách đang đọc ngay trên trình duyệt (`localStorage`).
+- **Dark Mode:** Chuyển đổi giao diện Sáng / Tối mượt mà.
 
-## Công Nghệ Sử Dụng
+## Cấu Trúc Dự Án
 
-Dự án được xây dựng với các công nghệ web cơ bản nhưng hiệu quả:
+```text
+Hosheno-a-book-programmers/
+├── assets/            # Logo SVG của các công nghệ & favicon.svg
+├── data/
+│   └── resources.js   # Danh sách 10 danh mục & 63 tài nguyên
+├── index.html         # Khung giao diện, modal & điều hướng
+├── style.css          # Theme Light/Dark, layout 3D & Mobile Single-Page
+├── Book.js            # Logic lật trang, swipe, keyboard & localStorage
+├── main.js            # Render trang sách, Mục lục, Tìm kiếm & Bookmark
+├── server.js          # Server Express phục vụ file tĩnh
+└── package.json
+```
 
-*   **Frontend:** HTML, CSS, và JavaScript thuần.
-*   **Backend:** Node.js (sử dụng trong tương lai để mở rộng tính năng).
-*   **Deployment:** (Cập nhật sau)
+## Hướng Dẫn Chạy Cục Bộ
 
-## Hướng Dẫn Sử Dụng
+### Cách 1: Chạy bằng Node.js / Express (Khuyến nghị)
+```bash
+git clone https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers.git
+cd Hosheno-a-book-programmers
+npm install
+npm start
+```
+Sau đó mở trình duyệt tại `http://localhost:3000`.
 
-1.  Clone repository này về máy của bạn:
-    ```bash
-    git clone https://github.com/your-username/Hosheno-Cuon-sach-cho-nhung-nguoi-moi-lap-trinh.git
-    ```
-2.  Mở tệp `Client/index.html` trong trình duyệt của bạn để bắt đầu trải nghiệm.
+### Cách 2: Mở trực tiếp file tĩnh
+Bạn có thể mở trực tiếp tệp `index.html` bằng trình duyệt hoặc chạy với Live Server / `python3 -m http.server 8080`.
 
 ## Đóng Góp
 
-Hosheno là một dự án cộng đồng. Chúng tôi luôn chào đón mọi sự đóng góp để làm cho cuốn sách này ngày càng trở nên hữu ích. Bạn có thể đóng góp bằng cách:
+Hosheno luôn chào đón đóng góp từ cộng đồng:
+1. Mở [`data/resources.js`](data/resources.js) để thêm hoặc cập nhật tài nguyên mới.
+2. Thêm icon SVG tương ứng vào thư mục `assets/`.
+3. Tạo Pull Request hoặc mở Issue nếu phát hiện lỗi / liên kết hỏng.
 
-*   **Thêm/Cập nhật kiến thức:** Nếu bạn thấy một công nghệ quan trọng còn thiếu hoặc thông tin cần được cập nhật, hãy tạo một Pull Request.
-*   **Báo lỗi (Bug):** Nếu bạn phát hiện lỗi trong quá trình sử dụng, vui lòng tạo một Issue.
-*   **Góp ý:** Mọi ý tưởng để cải thiện trải nghiệm người dùng đều được trân trọng.
-
-Cảm ơn bạn đã ghé thăm và hy vọng Hosheno sẽ là một người bạn đồng hành hữu ích trên con đường chinh phục lập trình của bạn!
+Chúc bạn học lập trình vui vẻ và bền bỉ trên hành trình của mình!

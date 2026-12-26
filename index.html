@@ -3,103 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hosheno - The Programming Guide</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Hosheno — Cẩm nang dành cho lập trình viên</title>
+    <meta name="description" content="Hosheno là cuốn cẩm nang lập trình tương tác dạng sách lật trang, tổng hợp 63 công nghệ thuộc 10 danh mục cốt lõi dành cho người mới bắt đầu.">
+    <meta property="og:title" content="Hosheno — Cẩm nang dành cho lập trình viên">
+    <meta property="og:description" content="Khám phá 63 công nghệ và tài liệu lập trình cốt lõi dưới dạng cuốn sách kỹ thuật số trực quan, nhẹ và mượt.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Header -->
+    <!-- Header -->
     <header>
-        <div class="logo">
-            <i class="fa-solid fa-book-open-reader fa-2x"></i>
+        <a href="#home" class="logo" id="logoHome" aria-label="Hosheno - Về bìa sách">
+            <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
             <span>HOSHENO</span>
-        </div>
-        <nav>
+        </a>
+
+        <nav id="mainNav" aria-label="Điều hướng chính">
             <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#contact">Contact</a></li>
-                <li><a href="#blog">Blog</a></li>
-                <li><a href="#faq">FAQ</a></li>
-                <li><a href="#support">Support</a></li>
-                <li><a href="#donate">Donate</a></li>
-                <li><a href="#download">Download</a></li>
-                <li><a href="#subscribe">Subscribe</a></li>
+                <li><button type="button" class="nav-link" data-action="home"><i class="fa-solid fa-house" aria-hidden="true"></i> Trang chủ</button></li>
+                <li><button type="button" class="nav-link" data-action="toc"><i class="fa-solid fa-list" aria-hidden="true"></i> Mục lục</button></li>
+                <li><button type="button" class="nav-link" data-action="bookmarks"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Yêu thích <span class="badge" id="bookmarkCount">0</span></button></li>
+                <li><button type="button" class="nav-link" data-action="about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Giới thiệu</button></li>
+                <li><a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" class="nav-link"><i class="fa-brands fa-github" aria-hidden="true"></i> Đóng góp</a></li>
             </ul>
         </nav>
-    </header>
-    <!-- Main -->
-   <main class="scene">
-        <div class="book-container">
-            <div class="book" id="book">
-                
-                <div class="page cover-front" id="p0">
-                    <div class="front">
-                        <div class="cover-design">
-                            <h1>HOSHENO</h1>
-                            <p>Cẩm nang dành cho lập trình viên 👨‍💻</p>
-                            <button class="btn-open" onclick="openBook()">Mở Sách <i class="fa-solid fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-                    <div class="back">
-                        <div class="page-content">
-                            <h2>Lời mở đầu</h2>
-                            <p>Xin chào mừng các bạn đã đến với Hosheno-nơi tổng hợp những kiến thức cơ bản giúp bạn dần hiểu biết về những công nghệ hiện đang có mà mọi người hay sử dụng,đây sẽ là cuốn từ điển dành cho bạn khi bước chân vào con đường lập trình đầy vất vả và gian nan,cuối cùng,chúc bạn thành công trên con đường mình đã chọn 💕😉.</p>
-                            <div class="signature">Vanhleg</div>
-                        </div>
-                    </div>
-                </div>
-                  <div id="dynamic-pages"></div>
-<div class="page cover-back" id="p-end">
-                    <div class="front">
-                        <div class="page-content">
-                            <h2>Kết thúc</h2>
-                            <p> lập trình là một hành trình dài nó chưa bao giờ là 1 việc dễ dàng,sẽ có những lúc các bạn mệt mỏi và chán nản,đôi lúc nghi ngờ bản thân vậy nhưng mà vẫn cứ tiếp tục nhé,đôi khi thành quả sẽ là 1 trái ngọt đấy dù cho nó có sớm hay muộn,🥰.</p>
-                        </div>
-                    </div>
-                    <div class="back">
-                        <div class="cover-design">
-                            <h3>HOSHENO</h3>
-                            <p> Chúc các bạn học code vui vẻ và nhớ đừng áp lực quá nhé❤️😙 </p>
-                             <button class="btn-close" onclick="closeBook()">Đóng Sách <i class="fa-solid fa-book"></i></button>
-                        </div>
-                    </div>
-                </div>
-             </div>
+
+        <div class="header-actions">
+            <button type="button" class="icon-btn" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" title="Chuyển chế độ sáng/tối">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
         </div>
-       <div class="controls disabled" id="controls">
-            <button onclick="goPrev()" title="Trang trước"><i class="fa-solid fa-chevron-left"></i></button>
-            <div class="page-input">
-                <span>Trang</span>
-                <input type="number" id="pageInput" min="1" value="1">
-                <span>/ <span id="totalPages">0</span></span>
-                <button onclick="handleInputJump()">Đi</button>
+
+        <div class="reading-progress" aria-hidden="true">
+            <span id="readingProgressBar"></span>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main class="scene">
+        <!-- Quick Search & Filter -->
+        <div class="toolbar" role="search">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                <input type="search" id="searchInput" placeholder="Tìm công nghệ... (nhấn /)" aria-label="Tìm kiếm tài nguyên lập trình" autocomplete="off">
+                <button type="button" class="search-clear hidden" id="searchClearBtn" aria-label="Xóa tìm kiếm" title="Xóa">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
-            <button onclick="goNext()" title="Trang sau"><i class="fa-solid fa-chevron-right"></i></button>
+            <select id="categoryFilter" aria-label="Lọc theo danh mục">
+                <option value="all">Tất cả danh mục</option>
+            </select>
+            <div class="search-results hidden" id="searchResults" role="listbox" aria-label="Kết quả tìm kiếm"></div>
+        </div>
+
+        <!-- Book Stage -->
+        <div class="book-stage">
+            <button type="button" class="side-nav-btn prev" id="sidePrev" aria-label="Trang trước" title="Trang trước (←)">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="book-container" id="bookContainer">
+                <div class="book" id="book">
+                    <!-- Front Cover -->
+                    <div class="page cover-front" id="p0" data-sheet="1">
+                        <div class="front">
+                            <div class="cover-design">
+                                <span class="cover-eyebrow">Cẩm nang lập trình</span>
+                                <h1>HOSHENO</h1>
+                                <span class="cover-rule" aria-hidden="true"></span>
+                                <p>Bản đồ kiến thức & công cụ thiết yếu cho người mới bắt đầu</p>
+                                <button type="button" class="btn-open" id="btnOpenBook">
+                                    Mở Sách <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                </button>
+                                <button type="button" class="btn-resume hidden" id="btnResumeBook">
+                                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Đọc tiếp tờ <span id="resumeSheetNum">1</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="back">
+                            <div class="page-content intro-page">
+                                <h2>Lời mở đầu</h2>
+                                <p>Chào mừng bạn đến với <strong>Hosheno</strong> — cuốn cẩm nang nhỏ gọn tổng hợp những công nghệ và công cụ phổ biến nhất trong thế giới lập trình. Hy vọng nơi đây sẽ là người bạn đồng hành rõ ràng, giúp bạn đỡ bỡ ngỡ trên hành trình tự học. Chúc bạn kiên trì và thành công! 💕</p>
+                                <div class="signature">— Vanhleg</div>
+                                <div class="intro-tips">
+                                    <p><strong>Cách đọc nhanh</strong></p>
+                                    <ul>
+                                        <li><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> Nhấn vào mép trang hoặc nút mũi tên hai bên để lật sách.</li>
+                                        <li><i class="fa-solid fa-keyboard" aria-hidden="true"></i> Dùng <kbd>←</kbd> <kbd>→</kbd> lật trang, <kbd>/</kbd> để tìm kiếm nhanh.</li>
+                                        <li><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Nhấn biểu tượng lưu ở mỗi mục để xem lại sau.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="page-number">Lời mở đầu</div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Pages injected by main.js -->
+                    <div id="dynamic-pages"></div>
+
+                    <!-- Back Cover -->
+                    <div class="page cover-back" id="p-end">
+                        <div class="front">
+                            <div class="page-content intro-page">
+                                <h2>Lời kết</h2>
+                                <p>Lập trình là một hành trình dài và không phải lúc nào cũng dễ dàng. Sẽ có lúc bạn mệt mỏi, chán nản hay nghi ngờ bản thân — nhưng hãy cứ đi tiếp nhé. Thành quả rồi sẽ là trái ngọt, dù đến sớm hay muộn. 🥰✨</p>
+                                <div class="end-cta">
+                                    <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                                        <i class="fa-brands fa-github" aria-hidden="true"></i> Đóng góp tài nguyên mới
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="page-number">Lời kết</div>
+                        </div>
+                        <div class="back">
+                            <div class="cover-design">
+                                <span class="cover-eyebrow">Hẹn gặp lại</span>
+                                <h3>HOSHENO</h3>
+                                <span class="cover-rule" aria-hidden="true"></span>
+                                <p>Chúc bạn học code vui vẻ và đừng áp lực quá nhé! ❤️</p>
+                                <button type="button" class="btn-close" id="btnCloseBook">
+                                    Đóng Sách <i class="fa-solid fa-book" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="side-nav-btn next" id="sideNext" aria-label="Trang sau" title="Trang sau (→)">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Book Controls -->
+        <div class="controls disabled" id="controls" aria-label="Điều khiển lật trang">
+            <button type="button" id="btnPrev" aria-label="Trang trước" title="Trang trước (←)">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="page-input">
+                <span>Tờ</span>
+                <input type="number" id="pageInput" min="1" value="1" aria-label="Số tờ sách">
+                <span>/ <span id="totalPages">0</span></span>
+                <button type="button" id="btnJump" aria-label="Nhảy tới tờ sách">Đi</button>
+            </div>
+
+            <span class="spread-info" id="spreadInfo" aria-live="polite">Bìa trước</span>
+
+            <button type="button" id="btnNext" aria-label="Trang sau" title="Trang sau (→)">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
         </div>
     </main>
-<!-- Footer -->
+
+    <!-- Footer -->
     <footer>
-           <div class="footer-socials">
-            <a href="#"><i class="fa-brands fa-facebook"></i></a>
-            <a href="#"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="#"><i class="fa-brands fa-youtube"></i></a></a>
-            <a href="#"><i class="fa-brands fa-twitter"></i></a>
-            <a href="#"><i class="fa-brands fa-github"></i></a>
-            <a href="#"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="#"><i class="fa-brands fa-discord"></i></a>
-            <a href="#"><i class="fa-brands fa-twitch"></i></a>
-            <a href="#"><i class="fa-brands fa-reddit"></i></a>
-            <a href="#"><i class="fa-brands fa-medium"></i></a>
-            <a href="#"><i class="fa-brands fa-hackerrank"></i></a>
-            <a href="#"><i class="fa-brands fa-hackerone"></i></a>
-            <a href="#"><i class="fa-brands fa-hackernews"></i></a>
+        <div class="footer-inner">
+            <p>&copy; 2024–2026 Hosheno · Built with <i class="fa-solid fa-heart" aria-hidden="true"></i> for Developers</p>
+            <div class="footer-socials" aria-label="Liên kết cộng đồng">
+                <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub">
+                    <i class="fa-brands fa-github" aria-hidden="true"></i>
+                </a>
+                <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/issues" target="_blank" rel="noopener noreferrer" aria-label="Báo lỗi hoặc góp ý trên GitHub" title="Báo lỗi / Góp ý">
+                    <i class="fa-solid fa-bug" aria-hidden="true"></i>
+                </a>
+                <button type="button" class="footer-btn" data-action="toc" aria-label="Mở mục lục" title="Mục lục">
+                    <i class="fa-solid fa-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="footer-btn" data-action="about" aria-label="Giới thiệu Hosheno" title="Giới thiệu">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
-        <p>&copy; 2024 VietHub Community. Built with <i class="fa-solid fa-heart"></i> for Developers.</p>
     </footer>
 
-    <script src="main.js"></script>
+    <!-- About Modal -->
+    <div class="modal-backdrop hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="aboutModalTitle"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i> Giới thiệu về Hosheno</h2>
+                <button type="button" class="modal-close" data-close-modal aria-label="Đóng hộp thoại">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Hosheno</strong> là cuốn cẩm nang lập trình mã nguồn mở, được thiết kế dưới dạng sách kỹ thuật số đơn giản, trực quan cho người mới bắt đầu.</p>
+                <ul>
+                    <li><strong><span id="aboutResourceCount">0</span>+ tài nguyên</strong> được chọn lọc theo <strong id="aboutCategoryCount">0</strong> danh mục cốt lõi.</li>
+                    <li><strong>Đường dẫn chính thống:</strong> dẫn trực tiếp tới trang tài liệu gốc hoặc nguồn học uy tín.</li>
+                    <li><strong>Lưu cục bộ:</strong> tự động ghi nhớ trang đang đọc, chế độ Sáng/Tối và danh sách yêu thích ngay trên trình duyệt.</li>
+                </ul>
+                <p>Muốn bổ sung công nghệ mới hoặc báo lỗi? Hãy mở Issue hoặc Pull Request trên <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer">GitHub của dự án</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmarks Modal -->
+    <div class="modal-backdrop hidden" id="bookmarksModal" role="dialog" aria-modal="true" aria-labelledby="bookmarksModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="bookmarksModalTitle"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Tài nguyên đã lưu</h2>
+                <button type="button" class="modal-close" data-close-modal aria-label="Đóng hộp thoại">&times;</button>
+            </div>
+            <div class="modal-body" id="bookmarksList"></div>
+        </div>
+    </div>
+
+    <script src="data/resources.js"></script>
     <script src="Book.js"></script>
+    <script src="main.js"></script>
 </body>
 </html>
