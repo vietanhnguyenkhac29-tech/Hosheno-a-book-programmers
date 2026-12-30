@@ -17,6 +17,8 @@ let cascadeTimers = [];
 let idlePillTimer = null;
 let audioCtx = null;
 let isAnimatingSingle = false;
+let turnZCounter = 1000;      // Xếp z-index động cho các tờ đang lật, tránh kẹt cùng 999
+let lastFocusedSpreadSide = 'right'; // Ghi nhớ mặt vừa đọc khi chuyển spread <-> single
 
 // --- CẤU HÌNH KÍCH THƯỚC FULL-VIEWPORT ---
 function getViewportSize() {
@@ -187,7 +189,9 @@ function animateSheetFlip(sheetIdx, toFlipped, silent = false) {
         return;
     }
 
-    // Nâng tờ đang lật lên trên cùng để không xuyên mặt giấy bên cạnh
+    // Nâng tờ đang lật lên trên các tờ trước đó (tránh kẹt cùng z-index 999 khi lật ngược)
+    turnZCounter += 1;
+    page.style.zIndex = String(turnZCounter);
     page.classList.add('is-turning');
     page.classList.toggle('flipped', toFlipped);
 
@@ -196,6 +200,9 @@ function animateSheetFlip(sheetIdx, toFlipped, silent = false) {
         page.classList.remove('is-turning');
         setSheetRestingZ(sheetIdx);
         flipTimers.delete(page);
+        if (!document.querySelector('#book .page.is-turning')) {
+            turnZCounter = 1000;
+        }
     }, dur + 30);
     flipTimers.set(page, timer);
 }
@@ -215,13 +222,19 @@ function applyLayoutMode(pref = getPreferredViewMode()) {
         scene?.classList.add('no-transition');
 
         if (nextMode === 'single') {
-            // Chuyển từ spread -> single: ánh xạ sang mặt đầu tiên đang thấy
+            // Chuyển từ spread -> single: giữ đúng mặt trái/phải người đọc vừa dừng
             if (currentSheetLoc === 0) currentFaceIdx = 0;
             else if (currentSheetLoc >= numOfSheets) currentFaceIdx = Math.max(0, faces.length - 1);
-            else currentFaceIdx = Math.min(faces.length - 1, currentSheetLoc * 2);
+            else {
+                const candidate = lastFocusedSpreadSide === 'left'
+                    ? Math.max(1, currentSheetLoc * 2 - 1)
+                    : currentSheetLoc * 2;
+                currentFaceIdx = Math.min(faces.length - 1, candidate);
+            }
             syncSingleFacesInstant();
         } else {
             // Chuyển từ single -> spread
+            lastFocusedSpreadSide = currentFaceIdx % 2 === 1 ? 'left' : 'right';
             currentSheetLoc = Math.min(numOfSheets, Math.ceil(currentFaceIdx / 2));
             syncSpreadSheetsInstant();
         }
@@ -297,7 +310,12 @@ function refreshBookLogic(options = {}) {
     updateChromeUI();
 }
 
-// --- LƯU & HIỂN THỊ TIẾN TRÌNH ĐỌC ---
+// --- LƯU & HIỂN THỊ TIẾN TRÌNH ĐỌC (THEO ANCHOR ỔN ĐỊNH) ---
+function findFaceByAnchor(anchor) {
+    if (!anchor) return -1;
+    return faces.findIndex((f) => f.getAttribute('data-face-anchor') === anchor);
+}
+
 function saveReadingProgress() {
     try {
         // Không ghi đè tiến trình đọc khi đang xem chế độ lọc tìm kiếm/danh mục
@@ -311,6 +329,10 @@ function saveReadingProgress() {
         // Chỉ lưu khi đang đọc phần nội dung (tránh lưu bìa trước/bìa sau)
         if (faceToSave >= 2 && faceToSave < faces.length - 1) {
             localStorage.setItem('hosheno_last_face', String(faceToSave));
+            const anchor = faces[faceToSave]?.getAttribute('data-face-anchor');
+            if (anchor) {
+                localStorage.setItem('hosheno_last_anchor', anchor);
+            }
         }
     } catch (_) {}
     updateResumeButton();
@@ -318,6 +340,11 @@ function saveReadingProgress() {
 
 function getSavedFace() {
     try {
+        const savedAnchor = localStorage.getItem('hosheno_last_anchor');
+        if (savedAnchor) {
+            const idx = findFaceByAnchor(savedAnchor);
+            if (idx >= 2 && idx < faces.length - 1) return idx;
+        }
         const raw = parseInt(localStorage.getItem('hosheno_last_face') || '0', 10);
         if (!isNaN(raw) && raw >= 2 && raw < faces.length - 1) return raw;
     } catch (_) {}
@@ -336,9 +363,11 @@ function updateResumeButton() {
     if (drawerBtn) drawerBtn.hidden = !hasResume;
 
     if (hasResume) {
-        const sheetNum = Math.floor(savedFace / 2);
-        const pageNum = savedFace - 1;
-        const text = layoutMode === 'spread' ? `Đọc tiếp tờ ${sheetNum}` : `Đọc tiếp trang ${pageNum}`;
+        const faceTitle = faces[savedFace].getAttribute('data-face-label') || faces[savedFace].getAttribute('data-face-title');
+        const sheetNum = Math.floor((savedFace + 1) / 2);
+        const text = faceTitle
+            ? `Đọc tiếp · ${faceTitle}`
+            : (layoutMode === 'spread' ? `Đọc tiếp tờ ${sheetNum}` : `Đọc tiếp trang ${savedFace - 1}`);
         if (coverLabel) coverLabel.textContent = text;
         if (drawerText) drawerText.textContent = text;
     }
@@ -373,7 +402,11 @@ function updateChromeUI() {
         if (jumpLabel) jumpLabel.textContent = 'Chuyển tới tờ';
         if (totalLabel) totalLabel.textContent = `/ ${Math.max(1, numOfSheets - 1)}`;
         if (pagePillText) {
-            pagePillText.textContent = `Tờ ${currentSheetLoc} / ${Math.max(1, numOfSheets - 1)}`;
+            const rightFace = faces[currentSheetLoc * 2];
+            const label = rightFace?.getAttribute('data-face-label');
+            pagePillText.textContent = label
+                ? `Tờ ${currentSheetLoc}/${Math.max(1, numOfSheets - 1)} · ${label}`
+                : `Tờ ${currentSheetLoc} / ${Math.max(1, numOfSheets - 1)}`;
         }
         if (pageSlider) {
             pageSlider.max = String(Math.max(1, numOfSheets - 1));
@@ -398,11 +431,12 @@ function updateChromeUI() {
         if (totalLabel) totalLabel.textContent = `/ ${Math.max(1, faces.length - 1)}`;
         if (pagePillText) {
             const faceEl = faces[currentFaceIdx];
+            const customLabel = faceEl?.getAttribute('data-face-label');
             const numText = currentFaceIdx === 1
                 ? 'Lời mở đầu'
                 : (currentFaceIdx >= faces.length - 2
                     ? 'Kết thúc'
-                    : `${currentFaceIdx - 1} / ${Math.max(1, faces.length - 4)}`);
+                    : (customLabel || `${currentFaceIdx - 1} / ${Math.max(1, faces.length - 4)}`));
             pagePillText.textContent = numText || faceEl?.getAttribute('data-face-title') || '';
         }
         if (pageSlider) {
@@ -583,8 +617,12 @@ function jumpToFace(targetFaceIdx) {
         ? 0
         : Math.min(numOfSheets, Math.floor((clampedFace + 1) / 2));
 
-    if (targetLoc === currentSheetLoc) return;
+    if (targetLoc === currentSheetLoc) {
+        lastFocusedSpreadSide = clampedFace % 2 === 1 ? 'left' : 'right';
+        return;
+    }
 
+    lastFocusedSpreadSide = clampedFace % 2 === 1 ? 'left' : 'right';
     const dur = getFlipDurationMs();
     const diff = Math.abs(targetLoc - currentSheetLoc);
     const stagger = dur === 0 ? 0 : Math.min(60, Math.max(20, Math.round(380 / Math.max(1, diff))));
@@ -592,6 +630,7 @@ function jumpToFace(targetFaceIdx) {
     const startLoc = currentSheetLoc;
 
     currentSheetLoc = targetLoc;
+    resetScrollInEl(faces[clampedFace]);
     saveReadingProgress();
     updateChromeUI();
 
@@ -631,7 +670,7 @@ function bindTouchGestures() {
 
     scene.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1) return;
-        if (e.target.closest('button, a, input')) return;
+        if (e.target.closest('button, a, input, textarea, select, pre, code, .code-card, .table-scroll, [contenteditable="true"]')) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         tracking = true;
@@ -692,13 +731,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('orientationchange', onResize, { passive: true });
     window.visualViewport?.addEventListener('resize', onResize, { passive: true });
 
-    // Phím tắt bàn phím (bỏ qua khi đang gõ trong input hoặc mở drawer/modal)
+    // Phím tắt bàn phím (bỏ qua khi đang gõ hoặc mở drawer/modal/guideReader)
     document.addEventListener('keydown', (e) => {
-        const tag = e.target?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const target = e.target;
+        const tag = target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
         const drawerOpen = document.getElementById('settingsDrawer')?.classList.contains('is-open');
         const modalOpen = document.getElementById('aboutModal')?.classList.contains('is-open');
-        if (drawerOpen || modalOpen) return;
+        const guideOpen = document.getElementById('guideReader')?.classList.contains('is-open');
+        if (drawerOpen || modalOpen || guideOpen) return;
 
         if (e.key === 'ArrowRight') {
             e.preventDefault();

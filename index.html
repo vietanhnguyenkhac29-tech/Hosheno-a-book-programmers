@@ -40,7 +40,7 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=1.0.2">
+    <link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body data-mode="spread">
     <!-- Inline SVG Icon Sprite (offline-ready, zero CDN dependency for Web PWA & Android APK) -->
@@ -209,6 +209,28 @@
             <symbol id="icon-wrench" viewBox="0 0 24 24">
                 <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
             </symbol>
+            <symbol id="icon-check" viewBox="0 0 24 24">
+                <polyline fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="20 6 9 17 4 12"/>
+            </symbol>
+            <symbol id="icon-copy" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </g>
+            </symbol>
+            <symbol id="icon-book-text" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/>
+                </g>
+            </symbol>
+            <symbol id="icon-clock" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9.5"/>
+                    <polyline points="12 7 12 12 15.5 14"/>
+                </g>
+            </symbol>
         </defs>
     </svg>
 
@@ -299,7 +321,7 @@
                         </div>
                         <div class="page-content page-prose">
                             <p class="lead-para">Lập trình là một hành trình dài và chưa bao giờ dễ dàng. Sẽ có những lúc bạn mệt mỏi, gặp bug khó hoặc nghi ngờ bản thân — hãy nghỉ một chút rồi tiếp tục nhé. Thành quả sẽ luôn xứng đáng với sự kiên trì của bạn.</p>
-                            <div class="end-stats">
+                            <div class="end-stats end-stats-3">
                                 <div class="end-stat">
                                     <strong id="statTotalResources">63</strong>
                                     <span>Công cụ &amp; kiến thức</span>
@@ -307,6 +329,10 @@
                                 <div class="end-stat">
                                     <strong id="statTotalChapters">10</strong>
                                     <span>Chương chuyên đề</span>
+                                </div>
+                                <div class="end-stat">
+                                    <strong id="statDoneCount">0 / 63</strong>
+                                    <span>Đã đánh dấu hiểu</span>
                                 </div>
                             </div>
                             <div class="end-actions">
@@ -539,6 +565,52 @@
         </div>
     </aside>
 
+    <!-- Reading Sheet đọc sâu offline (giữ nguyên màu giấy của 8 chủ đề) -->
+    <div class="guide-overlay" id="guideReader" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="guide-sheet">
+            <div class="drawer-handle" aria-hidden="true"></div>
+            <div class="guide-head">
+                <div class="guide-head-left">
+                    <div class="guide-logo" id="guideLogo" aria-hidden="true"></div>
+                    <div class="guide-title-wrap">
+                        <h2 id="guideTitle">Đọc nhanh</h2>
+                        <div class="guide-subtitle" id="guideSubtitle"></div>
+                    </div>
+                </div>
+                <div class="guide-head-actions">
+                    <button class="fav-toggle" id="guideFavBtn" type="button" data-fav-id="" aria-pressed="false" aria-label="Lưu vào yêu thích" title="Lưu vào yêu thích">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+                    </button>
+                    <button class="drawer-close" id="guideClose" type="button" aria-label="Đóng bài đọc">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="guide-status-bar">
+                <span class="guide-status-label">Trạng thái học</span>
+                <div class="segmented status-segmented" id="guideStatusControl" role="group" aria-label="Chọn trạng thái học">
+                    <button type="button" data-value="todo">Chưa học</button>
+                    <button type="button" data-value="learning">Đang học</button>
+                    <button type="button" data-value="done">Đã hiểu</button>
+                </div>
+            </div>
+
+            <div class="guide-body" id="guideBody"></div>
+
+            <div class="guide-footer">
+                <button class="btn-ui" id="guideJumpBookBtn" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>
+                    <span>Mở trong sách</span>
+                </button>
+                <a class="btn-ui btn-ui-primary" id="guideExternalLink" href="#" target="_blank" rel="noopener noreferrer" data-ext-link="true">
+                    <span>Đọc thêm: Tài liệu chính thức</span>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-external-link"></use></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Hộp thoại Giới thiệu -->
     <div class="modal-overlay" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
         <div class="modal-card">
@@ -549,8 +621,8 @@
                 </button>
             </div>
             <div class="modal-body">
-                <p><strong>Hosheno v1.0.2</strong> là cuốn cẩm nang lập trình mở dành cho người mới bắt đầu, tổng hợp <strong>63 công nghệ &amp; công cụ</strong> cốt lõi thuộc <strong>10 danh mục</strong>.</p>
-                <p>Thiết kế tối giản toàn màn hình giúp bạn tập trung tối đa vào trang sách, kèm 8 bảng màu giấy dịu mắt, đánh dấu yêu thích, đọc offline (PWA &amp; Android APK) và hiệu ứng lật sách mềm mại.</p>
+                <p><strong>Hosheno v1.1.0</strong> là cuốn cẩm nang lập trình mở dành cho người mới bắt đầu, tổng hợp <strong>63 công nghệ &amp; công cụ</strong> thuộc <strong>10 chương</strong> — trọn bộ <strong>63 bài cheat-sheet đọc sâu offline</strong>, trang mở đầu, bảng so sánh nhanh và theo dõi tiến độ học.</p>
+                <p>Thiết kế tối giản toàn màn hình với 8 bảng màu giấy dịu mắt, đánh dấu yêu thích, đọc offline (PWA &amp; Android APK) và hiệu ứng lật sách mềm mại.</p>
                 <div class="section-label" style="margin-top: 12px;">Phím tắt &amp; thao tác nhanh</div>
                 <div class="modal-shortcuts">
                     <div class="shortcut-chip"><kbd>←</kbd><kbd>→</kbd><span>Lật trang trước / sau</span></div>
@@ -566,9 +638,10 @@
     <!-- Thông báo nổi ngắn -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="data/resources.js?v=1.0.2"></script>
-    <script src="Book.js?v=1.0.2"></script>
-    <script src="main.js?v=1.0.2"></script>
+    <script src="data/resources.js?v=1.1.0"></script>
+    <script src="data/handbook.js?v=1.1.0"></script>
+    <script src="Book.js?v=1.1.0"></script>
+    <script src="main.js?v=1.1.0"></script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {

@@ -16,6 +16,7 @@ const ALLOWED_FILES = new Map([
     ['/Book.js', { file: 'Book.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
     ['/main.js', { file: 'main.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
     ['/data/resources.js', { file: 'data/resources.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
+    ['/data/handbook.js', { file: 'data/handbook.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
     ['/manifest.json', { file: 'manifest.json', type: 'application/manifest+json; charset=utf-8', cache: 'no-cache' }],
     ['/sw.js', { file: 'sw.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
     ['/robots.txt', { file: 'robots.txt', type: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' }],

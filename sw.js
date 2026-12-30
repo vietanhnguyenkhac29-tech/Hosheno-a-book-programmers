@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hosheno-v1.0.2';
+const CACHE_NAME = 'hosheno-v1.1.0';
 
 const PRECACHE_ASSETS = [
     './',
@@ -7,6 +7,7 @@ const PRECACHE_ASSETS = [
     './Book.js',
     './main.js',
     './data/resources.js',
+    './data/handbook.js',
     './manifest.json',
     './assets/apple-touch-icon.png',
     './assets/icon-192.png',

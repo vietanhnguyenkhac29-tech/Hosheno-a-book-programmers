@@ -79,7 +79,7 @@ Mỗi khi phát hành tag mới (`v*`), GitHub Actions (`.github/workflows/build
 Hosheno là dự án mã nguồn mở luôn chào đón mọi ý tưởng và đóng góp:
 
 - **Đề xuất công nghệ mới** hoặc **báo lỗi** tại mục [Issues](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/issues).
-- **Cập nhật nội dung** bằng cách chỉnh sửa danh sách `RESOURCES` trong `data/resources.js`, thêm icon tương ứng vào `assets/` (và `sw.js`), rồi gửi Pull Request.
+- **Cập nhật nội dung** bằng cách chỉnh sửa danh sách `RESOURCES` (kèm `id` duy nhất) trong `data/resources.js`, bổ sung bài cheat-sheet đọc sâu trong `data/handbook.js`, thêm icon tương ứng vào `assets/` (và `sw.js`), rồi gửi Pull Request.
 - **Nhấn Star** hoặc chia sẻ dự án nếu cuốn sách hữu ích cho hành trình học lập trình của bạn!
 
 ---
