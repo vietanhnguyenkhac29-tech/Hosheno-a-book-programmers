@@ -6,9 +6,9 @@
 
 **Cuốn cẩm nang lập trình tương tác toàn màn hình dành cho người mới bắt đầu**
 
-Khám phá bức tranh tổng thể về **63 công nghệ & công cụ cốt lõi** thuộc **10 danh mục** dưới dạng một cuốn sách lật trang 3D mượt mà — tối giản tối đa, 8 màu giấy đọc sách, hỗ trợ offline (PWA & Android APK).
+Khám phá bức tranh tổng thể về **63 công nghệ & công cụ cốt lõi** thuộc **10 chương** dưới dạng một cuốn sách lật trang 3D mượt mà — trọn bộ **63 bài cheat-sheet đọc sâu offline**, trang mở đầu, bảng so sánh nhanh, theo dõi tiến độ học, 8 màu giấy đọc sách (PWA & Android APK).
 
-[![Phiên bản mới nhất](https://img.shields.io/badge/Release-v1.0.2-2c6f52?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/releases/tag/v1.0.2)
+[![Phiên bản mới nhất](https://img.shields.io/badge/Release-v1.1.0-2c6f52?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/releases/tag/v1.1.0)
 [![Trải nghiệm ngay](https://img.shields.io/badge/Tr%E1%BA%A3i_nghi%E1%BB%87m_ngay-GitHub_Pages-b4362a?style=for-the-badge&logo=githubpages&logoColor=white)](https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/)
 [![Mã nguồn mở](https://img.shields.io/badge/Open_Source-Community-1f3142?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers)
 
@@ -18,22 +18,26 @@ Khám phá bức tranh tổng thể về **63 công nghệ & công cụ cốt l�
 
 ---
 
-## Điểm mới ở phiên bản v1.0.2
+## Điểm mới ở phiên bản v1.1.0
 
-- **Không gian đọc toàn màn hình (`100dvh`):** Gỡ bỏ hoàn toàn thanh tiêu đề, chân trang và thanh tìm kiếm cố định để sách phóng lớn chiếm gần như trọn vẹn màn hình trên cả máy tính lẫn điện thoại.
-- **Một nút Settings duy nhất:** Gom toàn bộ chức năng (**Mục lục**, **Tìm kiếm & lọc**, **Yêu thích**, **Giao diện**, **Giới thiệu**, **Đóng góp**) vào một ngăn kéo kính mờ bên phải (Web) và bottom sheet gọn gàng (Mobile/Android App).
-- **8 bảng màu giấy đọc chuyên biệt:** `Sáng`, `Giấy ấm`, `Sepia`, `Trà xanh`, `Oải hương`, `Xanh đêm (Nord)`, `Tối ấm (Espresso)` và `OLED Đen` — tùy chỉnh thêm cỡ chữ (`Nhỏ` / `Vừa` / `Lớn`), bố cục (`Tự động` / `2 trang` / `1 trang`), tốc độ lật và âm thanh lật giấy nhẹ.
-- **Animation mở, đóng & lật sách 3D mềm mại:** Đóng sách/nhảy trang xếp tầng (cascade), bóng quét động trên mặt giấy, căn giữa chính xác ở bìa trước/mở đôi/bìa sau, xử lý triệt để vùng nhấn trên các trang đã lật (`pointer-events` 3D) và tự chuyển chế độ `1 trang ↔ 2 trang` không lệch trang khi thay đổi kích thước màn hình.
-- **Gọn gàng hơn ở mục Yêu thích:** Ẩn hoàn toàn badge số khi chưa có mục nào được lưu (không còn hiển thị số `0` gây rối mắt), chỉ hiện khi có ít nhất 1 mục đã lưu.
-- **100% offline-ready:** Toàn bộ biểu tượng UI dùng SVG sprite nội tuyến (không phụ thuộc CDN ngoài), cập nhật Service Worker `hosheno-v3` precache đầy đủ icon PWA & SVG.
+- **Trọn bộ 10/10 chương & 63/63 bài cheat-sheet đọc sâu offline (`data/handbook.js`):** Mỗi công nghệ không còn chỉ là mô tả ngắn kèm link ngoài — nay có **Reading Sheet** giữ nguyên màu giấy của sách gồm *Tóm tắt 1 dòng*, *Ý cốt lõi*, *Khi nào dùng*, *Ví dụ code/lệnh có nút Copy*, *Tránh nhầm lẫn* và *Liên kết chéo nội bộ* (`Nên biết trước` / `Liên quan`), còn tài liệu chính thức trở thành mục **Đọc thêm**.
+- **Trang mở đầu & bảng tra cứu so sánh nhanh:** Mỗi chương có trang mở đầu (tổng quan, mục tiêu, thanh tiến độ học) và trang tổng kết so sánh trực quan — tròn **40 trang logic / 22 tờ vật lý (0 trang đệm rỗng)**.
+- **Theo dõi tiến độ học (`Chưa học / Đang học / Đã hiểu`):** Lưu cục bộ theo `id` ổn định, đồng bộ trực tiếp trên thẻ, Reading Sheet, thanh tiến độ đầu chương, Mục lục và trang Kết thúc. Tự động migrate danh sách yêu thích cũ (`name` → `id`) và lưu tiến trình đọc tiếp theo anchor (`hosheno_last_anchor`).
+- **Tìm kiếm sâu & tinh chỉnh 3D/phím tắt:** Ô tìm kiếm tra cả nội dung cheat-sheet; xếp `z-index` động khi lật xếp tầng, giữ đúng mặt trái/phải khi đổi `2 trang ↔ 1 trang`, sửa `pointer-events` mặt trái đã lật và chặn phím `/` hay cử chỉ vuốt trên khối code/bảng.
+- **100% offline-ready (`hosheno-v1.1.0`):** Bổ sung 4 biểu tượng SVG nội tuyến (`check`, `copy`, `book-text`, `clock`) và precache đầy đủ `data/handbook.js` trong Service Worker lẫn allowlist `server.js`.
+
+## Điểm nổi bật từ nền tảng v1.0.2
+
+- **Không gian đọc toàn màn hình (`100dvh`) & một nút Settings duy nhất:** Gom Mục lục, Tìm kiếm & lọc, Yêu thích (ẩn badge `0`), Giao diện, Giới thiệu và Đóng góp vào một ngăn kéo kính mờ (Web) / bottom sheet (Mobile/Android App).
+- **8 bảng màu giấy đọc chuyên biệt:** `Sáng`, `Giấy ấm`, `Sepia`, `Trà xanh`, `Oải hương`, `Xanh đêm (Nord)`, `Tối ấm (Espresso)` và `OLED Đen` — tùy chỉnh thêm cỡ chữ, bố cục, tốc độ lật và âm thanh lật giấy nhẹ.
 
 ## Vì sao nên dùng Hosheno?
 
-Người mới học lập trình rất dễ bị choáng ngợp giữa hàng trăm ngôn ngữ, framework và công cụ khác nhau. **Hosheno** gom gọn những kiến thức nền tảng và phổ biến nhất thành một cuốn sách dễ mở, dễ đọc — để bạn luôn biết *mình nên tìm hiểu gì tiếp theo*.
+Người mới học lập trình rất dễ bị choáng ngợp giữa hàng trăm ngôn ngữ, framework và công cụ khác nhau. **Hosheno** gom gọn những kiến thức nền tảng và phổ biến nhất thành một cuốn sách dễ mở, dễ đọc ngay cả khi không có mạng — để bạn hiểu nhanh bản chất trước khi đi sâu vào tài liệu gốc.
 
 - **Không cần cài đặt (Web PWA & Android APK):** Mở link là đọc ngay, cài ra màn hình chính hoặc tải file APK trực tiếp ở mục [Releases](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/releases/latest).
-- **Nhẹ, nhanh và riêng tư:** Giao diện tối giản, không cần đăng nhập; theme, cỡ chữ, danh sách yêu thích và tiến trình đọc được lưu cục bộ ngay trên trình duyệt/thiết bị.
-- **Đường dẫn chính thống:** Mỗi công nghệ đi kèm mô tả ngắn gọn và liên kết trực tiếp tới tài liệu chính thức.
+- **Nhẹ, nhanh và riêng tư:** Giao diện tối giản, không cần đăng nhập; theme, cỡ chữ, danh sách yêu thích, trạng thái học và tiến trình đọc được lưu cục bộ ngay trên thiết bị.
+- **Đọc sâu nội bộ + đường dẫn chính thống:** Mỗi mục có cheat-sheet súc tích ngay trong sách kèm liên kết trực tiếp tới tài liệu chính thức để đọc thêm.
 
 ## Trải nghiệm & Phím tắt
 
@@ -88,6 +92,6 @@ Hosheno là dự án mã nguồn mở luôn chào đón mọi ý tưởng và đ
 
 **© 2024–2026 Hosheno · Built with ❤ by Vanhleg**
 
-[Đọc ngay trên GitHub Pages](https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/) · [Tải v1.0.2](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/releases/tag/v1.0.2)
+[Đọc ngay trên GitHub Pages](https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/) · [Tải v1.1.0](https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/releases/tag/v1.1.0)
 
 </div>
