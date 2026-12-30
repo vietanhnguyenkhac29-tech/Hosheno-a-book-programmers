@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hosheno-v2';
+const CACHE_NAME = 'hosheno-v1.0.2';
 
 const PRECACHE_ASSETS = [
     './',
@@ -8,6 +8,9 @@ const PRECACHE_ASSETS = [
     './main.js',
     './data/resources.js',
     './manifest.json',
+    './assets/apple-touch-icon.png',
+    './assets/icon-192.png',
+    './assets/icon-512.png',
     './assets/Vscodium--Streamline-Simple-Icons.svg',
     './assets/angular-icon-svgrepo-com.svg',
     './assets/api-interface-svgrepo-com.svg',
@@ -98,11 +101,10 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
 
     const url = new URL(request.url);
-    // Ignore cross-origin requests (e.g., Google Fonts) so browser handles them with graceful fallback
     if (url.origin !== self.location.origin) return;
 
     event.respondWith(
-        caches.match(request).then((cached) => {
+        caches.match(request, { ignoreSearch: true }).then((cached) => {
             if (cached) return cached;
 
             return fetch(request)

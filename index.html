@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="slate">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -7,29 +7,61 @@
     <meta name="description" content="Hosheno là cuốn cẩm nang lập trình tương tác dạng sách lật trang, tổng hợp 63 công nghệ thuộc 10 danh mục cốt lõi dành cho người mới bắt đầu.">
     <link rel="canonical" href="https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/">
     <meta property="og:title" content="Hosheno — Cẩm nang dành cho lập trình viên">
-    <meta property="og:description" content="Khám phá 63 công nghệ và tài liệu lập trình cốt lõi dưới dạng cuốn sách kỹ thuật số trực quan, nhẹ và mượt.">
+    <meta property="og:description" content="Khám phá 63 công nghệ và tài liệu lập trình cốt lõi dưới dạng cuốn sách toàn màn hình với 8 chủ đề đọc dịu mắt.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/">
-    <meta property="og:image" content="https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/assets/favicon.svg">
+    <meta property="og:image" content="https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/assets/icon-512.png">
     <meta name="twitter:card" content="summary">
-    <meta name="theme-color" content="#1f3142">
+    <meta name="theme-color" content="#0f1621" id="metaThemeColor">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                const validThemes = ['light', 'cream', 'sepia', 'sage', 'lavender', 'slate', 'charcoal', 'oled'];
+                const savedTheme = localStorage.getItem('hosheno_theme');
+                const theme = validThemes.includes(savedTheme) ? savedTheme : 'slate';
+                document.documentElement.setAttribute('data-theme', theme);
+
+                const fontScale = localStorage.getItem('hosheno_font_scale');
+                if (fontScale === 'sm' || fontScale === 'md' || fontScale === 'lg') {
+                    document.documentElement.setAttribute('data-font-scale', fontScale);
+                }
+                const motion = localStorage.getItem('hosheno_motion');
+                if (motion === 'smooth' || motion === 'fast' || motion === 'reduced') {
+                    document.documentElement.setAttribute('data-motion', motion);
+                }
+            } catch (_) {
+                /* Bỏ qua nếu trình duyệt chặn localStorage */
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css?v=1.0.2">
 </head>
-<body>
-    <!-- Inline SVG Icon Sprite (replaces Font Awesome CDN for zero-dependency offline support) -->
+<body data-mode="spread">
+    <!-- Inline SVG Icon Sprite (offline-ready, zero CDN dependency for Web PWA & Android APK) -->
     <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
-            <!-- UI Icons -->
+            <symbol id="icon-sliders" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+                    <circle cx="9" cy="6" r="2.2" fill="var(--glass-bg-strong)"/><circle cx="15" cy="12" r="2.2" fill="var(--glass-bg-strong)"/><circle cx="10" cy="18" r="2.2" fill="var(--glass-bg-strong)"/>
+                </g>
+            </symbol>
             <symbol id="icon-book-open" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/>
                     <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>
+                </g>
+            </symbol>
+            <symbol id="icon-book" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
                 </g>
             </symbol>
             <symbol id="icon-house" viewBox="0 0 24 24">
@@ -38,175 +70,117 @@
                     <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/>
                 </g>
             </symbol>
+            <symbol id="icon-compass" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9.5"/>
+                    <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/>
+                </g>
+            </symbol>
             <symbol id="icon-list" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="8" y1="6" x2="21" y2="6"/>
-                    <line x1="8" y1="12" x2="21" y2="12"/>
-                    <line x1="8" y1="18" x2="21" y2="18"/>
-                    <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/>
-                    <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/>
-                    <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+                    <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                    <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/>
+                </g>
+            </symbol>
+            <symbol id="icon-palette" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5a9.5 9.5 0 0 0 0 19c1.2 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.2A4.8 4.8 0 0 0 22 10.2C22 5.9 17.5 2.5 12 2.5z"/>
+                    <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1" fill="currentColor" stroke="none"/>
                 </g>
             </symbol>
             <symbol id="icon-bookmark" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.5L6 21z"/>
-                </g>
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.5L6 21z"/>
             </symbol>
             <symbol id="icon-bookmark-filled" viewBox="0 0 24 24">
                 <path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-3.5L6 21z"/>
             </symbol>
             <symbol id="icon-info" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9.5"/>
-                    <line x1="12" y1="11" x2="12" y2="16.5"/>
-                    <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/>
+                    <circle cx="12" cy="12" r="9.5"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/>
                 </g>
             </symbol>
             <symbol id="icon-github" viewBox="0 0 24 24">
                 <path fill="currentColor" stroke="none" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.57 7.18 9.96.53.1.72-.23.72-.51 0-.25-.01-1.08-.01-1.96-2.92.63-3.54-1.24-3.54-1.24-.48-1.21-1.17-1.53-1.17-1.53-.95-.65.07-.64.07-.64 1.05.07 1.61 1.08 1.61 1.08.94 1.6 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.26-4.78-1.16-4.78-5.18 0-1.14.41-2.08 1.08-2.81-.11-.27-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.07a10.03 10.03 0 0 1 5.26 0c2-1.35 2.88-1.07 2.88-1.07.57 1.44.21 2.5.1 2.77.67.73 1.08 1.67 1.08 2.81 0 4.03-2.45 4.91-4.79 5.17.38.33.72.97.72 1.95 0 1.41-.01 2.54-.01 2.89 0 .28.19.62.72.51A10.5 10.5 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5z"/>
             </symbol>
-            <symbol id="icon-moon" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11z"/>
-                </g>
-            </symbol>
-            <symbol id="icon-sun" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4"/>
-                    <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2.5 12h2M19.5 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
-                </g>
-            </symbol>
-            <symbol id="icon-menu" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="4" y1="7" x2="20" y2="7"/>
-                    <line x1="4" y1="12" x2="20" y2="12"/>
-                    <line x1="4" y1="17" x2="20" y2="17"/>
-                </g>
-            </symbol>
             <symbol id="icon-search" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="7"/>
-                    <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                    <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
                 </g>
+            </symbol>
+            <symbol id="icon-filter" viewBox="0 0 24 24">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/>
             </symbol>
             <symbol id="icon-x" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </g>
             </symbol>
             <symbol id="icon-chevron-left" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 18 9 12 15 6"/>
-                </g>
+                <polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="15 18 9 12 15 6"/>
             </symbol>
             <symbol id="icon-chevron-right" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"/>
-                </g>
+                <polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="9 18 15 12 9 6"/>
             </symbol>
             <symbol id="icon-arrow-right" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="13 6 19 12 13 18"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/>
                 </g>
             </symbol>
             <symbol id="icon-history" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                    <polyline points="3 3 3 8 8 8"/>
-                    <polyline points="12 7.5 12 12 15 14"/>
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7.5 12 12 15 14"/>
+                </g>
+            </symbol>
+            <symbol id="icon-rotate-left" viewBox="0 0 24 24">
+                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/>
                 </g>
             </symbol>
             <symbol id="icon-hand" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/>
-                    <path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V10"/>
+                    <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V4.5a1.5 1.5 0 0 1 3 0V10"/>
                     <path d="M15 10V7a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.8-2.4l-2.3-3.1a1.5 1.5 0 0 1 2.2-2L9 14"/>
                 </g>
             </symbol>
-            <symbol id="icon-keyboard" viewBox="0 0 24 24">
+            <symbol id="icon-feather" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="5" width="20" height="14" rx="2"/>
-                    <line x1="6" y1="9.5" x2="6.01" y2="9.5"/>
-                    <line x1="10" y1="9.5" x2="10.01" y2="9.5"/>
-                    <line x1="14" y1="9.5" x2="14.01" y2="9.5"/>
-                    <line x1="18" y1="9.5" x2="18.01" y2="9.5"/>
-                    <line x1="7" y1="14.5" x2="17" y2="14.5"/>
+                    <path d="M20.2 4.2a5.5 5.5 0 0 0-7.8 0L4 12.6V20h7.4l8.8-8a5.5 5.5 0 0 0 0-7.8z"/>
+                    <line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>
                 </g>
             </symbol>
             <symbol id="icon-external-link" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 4h6v6"/>
-                    <line x1="10" y1="14" x2="20" y2="4"/>
-                    <path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+                    <path d="M14 4h6v6"/><line x1="10" y1="14" x2="20" y2="4"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
                 </g>
             </symbol>
-            <symbol id="icon-bug" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 7V6a3 3 0 0 1 6 0v1"/>
-                    <rect x="7" y="7" width="10" height="12" rx="5"/>
-                    <line x1="12" y1="10" x2="12" y2="19"/>
-                    <line x1="3" y1="12" x2="7" y2="12"/>
-                    <line x1="17" y1="12" x2="21" y2="12"/>
-                    <path d="M4.5 7.5 7 9"/>
-                    <path d="M19.5 7.5 17 9"/>
-                    <path d="M4.5 17.5 7 16"/>
-                    <path d="M19.5 17.5 17 16"/>
-                </g>
-            </symbol>
-            <symbol id="icon-heart-filled" viewBox="0 0 24 24">
-                <path fill="currentColor" stroke="none" d="M12 20.6l-1.35-1.22C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.98 5.98 0 0 1 16.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.65 11.58L12 20.6z"/>
-            </symbol>
-            <symbol id="icon-trash" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                    <line x1="10" y1="11" x2="10" y2="17"/>
-                    <line x1="14" y1="11" x2="14" y2="17"/>
-                </g>
-            </symbol>
-
             <!-- Category Icons -->
             <symbol id="icon-globe" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="9.5"/>
-                    <ellipse cx="12" cy="12" rx="4" ry="9.5"/>
-                    <line x1="2.8" y1="9.5" x2="21.2" y2="9.5"/>
-                    <line x1="2.8" y1="14.5" x2="21.2" y2="14.5"/>
+                    <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/>
+                    <line x1="2.8" y1="9.5" x2="21.2" y2="9.5"/><line x1="2.8" y1="14.5" x2="21.2" y2="14.5"/>
                 </g>
             </symbol>
             <symbol id="icon-laptop-code" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4.5" width="18" height="12" rx="2"/>
-                    <path d="M2 19.5h20"/>
-                    <polyline points="9.5 8.5 7.5 10.5 9.5 12.5"/>
-                    <polyline points="14.5 8.5 16.5 10.5 14.5 12.5"/>
+                    <rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M2 19.5h20"/>
+                    <polyline points="9.5 8.5 7.5 10.5 9.5 12.5"/><polyline points="14.5 8.5 16.5 10.5 14.5 12.5"/>
                 </g>
             </symbol>
             <symbol id="icon-server" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3.5" width="18" height="7" rx="1.8"/>
-                    <rect x="3" y="13.5" width="18" height="7" rx="1.8"/>
-                    <line x1="7" y1="7" x2="7.01" y2="7"/>
-                    <line x1="7" y1="17" x2="7.01" y2="17"/>
-                    <line x1="11" y1="7" x2="17" y2="7"/>
-                    <line x1="11" y1="17" x2="17" y2="17"/>
+                    <rect x="3" y="3.5" width="18" height="7" rx="1.8"/><rect x="3" y="13.5" width="18" height="7" rx="1.8"/>
+                    <line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/>
+                    <line x1="11" y1="7" x2="17" y2="7"/><line x1="11" y1="17" x2="17" y2="17"/>
                 </g>
             </symbol>
             <symbol id="icon-database" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <ellipse cx="12" cy="5.5" rx="8" ry="3"/>
-                    <path d="M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13"/>
-                    <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+                    <ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
                 </g>
             </symbol>
             <symbol id="icon-smartphone" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="6" y="2.5" width="12" height="19" rx="2.2"/>
-                    <line x1="10.5" y1="18" x2="13.5" y2="18"/>
+                    <rect x="6" y="2.5" width="12" height="19" rx="2.2"/><line x1="10.5" y1="18" x2="13.5" y2="18"/>
                 </g>
             </symbol>
             <symbol id="icon-settings" viewBox="0 0 24 24">
@@ -217,267 +191,384 @@
             </symbol>
             <symbol id="icon-flask" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 3h6"/>
-                    <path d="M10 3v6.2L4.8 18.4A2 2 0 0 0 6.55 21h10.9a2 2 0 0 0 1.75-2.6L14 9.2V3"/>
-                    <line x1="7.5" y1="15" x2="16.5" y2="15"/>
+                    <path d="M9 3h6"/><path d="M10 3v6.2L4.8 18.4A2 2 0 0 0 6.55 21h10.9a2 2 0 0 0 1.75-2.6L14 9.2V3"/><line x1="7.5" y1="15" x2="16.5" y2="15"/>
                 </g>
             </symbol>
             <symbol id="icon-shield" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2.5l8 3.5v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3.5z"/>
-                    <polyline points="9 12 11 14 15.5 9.5"/>
+                    <path d="M12 2.5l8 3.5v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3.5z"/><polyline points="9 12 11 14 15.5 9.5"/>
                 </g>
             </symbol>
             <symbol id="icon-bot" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="3" x2="12" y2="7"/>
-                    <circle cx="12" cy="2.5" r="1" fill="currentColor" stroke="none"/>
-                    <rect x="4" y="7" width="16" height="12" rx="3"/>
-                    <circle cx="9.2" cy="12.5" r="1" fill="currentColor" stroke="none"/>
-                    <circle cx="14.8" cy="12.5" r="1" fill="currentColor" stroke="none"/>
-                    <line x1="9" y1="16" x2="15" y2="16"/>
-                    <line x1="2" y1="12" x2="4" y2="12"/>
-                    <line x1="20" y1="12" x2="22" y2="12"/>
+                    <line x1="12" y1="3" x2="12" y2="7"/><circle cx="12" cy="2.5" r="1" fill="currentColor" stroke="none"/>
+                    <rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9.2" cy="12.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.5" r="1" fill="currentColor" stroke="none"/>
+                    <line x1="9" y1="16" x2="15" y2="16"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
                 </g>
             </symbol>
             <symbol id="icon-wrench" viewBox="0 0 24 24">
-                <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                </g>
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
             </symbol>
         </defs>
     </svg>
 
-    <a class="skip-link" href="#bookContainer">Bỏ qua tới nội dung sách</a>
+    <!-- Nút lọc đang bật (chỉ hiện khi người dùng đang lọc theo tìm kiếm/danh mục) -->
+    <button class="active-filter-chip" id="activeFilterChip" type="button" hidden aria-label="Bỏ bộ lọc hiện tại">
+        <svg class="icon" aria-hidden="true"><use href="#icon-filter"></use></svg>
+        <span id="activeFilterLabel">Bộ lọc</span>
+        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+    </button>
 
-    <!-- Header -->
-    <header>
-        <a href="#home" class="logo" id="logoHome" aria-label="Hosheno - Về bìa sách">
-            <svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>
-            <span>HOSHENO</span>
-        </a>
+    <!-- Nút Settings duy nhất — chứa toàn bộ điều hướng, mục lục, tìm kiếm, yêu thích và giao diện -->
+    <button class="settings-fab" id="settingsFab" type="button" aria-label="Mở cài đặt và điều hướng" aria-expanded="false" aria-controls="settingsDrawer" title="Cài đặt & điều hướng">
+        <svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+    </button>
 
-        <nav id="mainNav" aria-label="Điều hướng chính">
-            <ul>
-                <li><button type="button" class="nav-link" data-action="home"><svg class="icon" aria-hidden="true"><use href="#icon-house"></use></svg> Trang chủ</button></li>
-                <li><button type="button" class="nav-link" data-action="toc"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Mục lục</button></li>
-                <li><button type="button" class="nav-link" data-action="bookmarks"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg> Yêu thích <span class="badge" id="bookmarkCount">0</span></button></li>
-                <li><button type="button" class="nav-link" data-action="about"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Giới thiệu</button></li>
-                <li><a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" class="nav-link"><svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg> Đóng góp</a></li>
-            </ul>
-        </nav>
+    <!-- Hai nút chuyển trang nổi siêu gọn ở mép màn hình -->
+    <button class="nav-arrow nav-arrow-prev is-hidden" id="navPrev" type="button" aria-label="Trang trước" title="Trang trước (←)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+    </button>
+    <button class="nav-arrow nav-arrow-next" id="navNext" type="button" aria-label="Trang tiếp" title="Trang tiếp (→)">
+        <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+    </button>
 
-        <div class="header-actions">
-            <button type="button" class="icon-btn" id="themeToggle" aria-label="Chuyển chế độ sáng/tối" aria-pressed="false" title="Chuyển chế độ sáng/tối">
-                <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
-            </button>
-            <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">
-                <svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
-            </button>
-        </div>
+    <!-- Sân khấu sách toàn màn hình (100% viewport) -->
+    <main class="scene" id="scene" aria-label="Sách cẩm nang lập trình Hosheno">
+        <div class="book-container" id="bookContainer">
+            <div class="book" id="book">
 
-        <div class="reading-progress" aria-hidden="true">
-            <span id="readingProgressBar"></span>
-        </div>
-    </header>
-
-    <!-- Main -->
-    <main class="scene">
-        <!-- Quick Search & Filter -->
-        <div class="toolbar" role="search">
-            <div class="search-box">
-                <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
-                <input
-                    type="search"
-                    id="searchInput"
-                    placeholder="Tìm công nghệ..."
-                    title="Tìm công nghệ (nhấn /)"
-                    aria-label="Tìm kiếm tài nguyên lập trình"
-                    autocomplete="off"
-                    role="combobox"
-                    aria-autocomplete="list"
-                    aria-controls="searchResults"
-                    aria-expanded="false"
-                >
-                <button type="button" class="search-clear hidden" id="searchClearBtn" aria-label="Xóa tìm kiếm" title="Xóa">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-                </button>
-            </div>
-            <select id="categoryFilter" aria-label="Lọc theo danh mục">
-                <option value="all">Tất cả danh mục</option>
-            </select>
-            <div class="search-results hidden" id="searchResults" role="listbox" aria-label="Kết quả tìm kiếm"></div>
-        </div>
-
-        <!-- Book Stage -->
-        <div class="book-stage">
-            <button type="button" class="side-nav-btn prev" id="sidePrev" aria-label="Trang trước" title="Trang trước (←)">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
-            </button>
-
-            <div class="book-container" id="bookContainer">
-                <div class="book" id="book">
-                    <!-- Front Cover -->
-                    <div class="page cover-front" id="p0" data-sheet="1">
-                        <div class="front">
-                            <div class="cover-design">
-                                <span class="cover-eyebrow">Cẩm nang lập trình</span>
-                                <h1>HOSHENO</h1>
-                                <span class="cover-rule" aria-hidden="true"></span>
-                                <p>Bản đồ kiến thức &amp; công cụ thiết yếu cho người mới bắt đầu</p>
-                                <button type="button" class="btn-open" id="btnOpenBook">
-                                    Mở Sách <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+                <!-- Bìa trước & Lời mở đầu -->
+                <div class="page cover-front" id="p0">
+                    <div class="front" data-face-title="Bìa sách">
+                        <div class="cover-frame">
+                            <span class="cover-eyebrow">Cẩm nang lập trình</span>
+                            <h1 class="cover-title">HOSHENO</h1>
+                            <div class="cover-rule" aria-hidden="true"></div>
+                            <p class="cover-subtitle">Bản đồ kiến thức &amp; công cụ thiết yếu cho người mới bắt đầu</p>
+                            <div class="cover-actions">
+                                <button class="btn-cover-primary" id="btnOpenBook" type="button">
+                                    <span>Mở Sách</span>
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
                                 </button>
-                                <button type="button" class="btn-resume hidden" id="btnResumeBook">
-                                    <svg class="icon" aria-hidden="true"><use href="#icon-history"></use></svg> Đọc tiếp tờ <span id="resumeSheetNum">1</span>
+                                <button class="btn-cover-secondary" id="btnResumeBook" type="button" hidden>
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-history"></use></svg>
+                                    <span id="resumeLabel">Đọc tiếp</span>
                                 </button>
                             </div>
-                        </div>
-                        <div class="back">
-                            <div class="page-content intro-page">
-                                <h2>Lời mở đầu</h2>
-                                <p>Chào mừng bạn đến với <strong>Hosheno</strong> — cuốn cẩm nang nhỏ gọn tổng hợp những công nghệ và công cụ phổ biến nhất trong thế giới lập trình. Hy vọng nơi đây sẽ là người bạn đồng hành rõ ràng, giúp bạn đỡ bỡ ngỡ trên hành trình tự học. Chúc bạn kiên trì và thành công! 💕</p>
-                                <div class="signature">— Vanhleg</div>
-                                <div class="intro-tips">
-                                    <p><strong>Cách đọc nhanh</strong></p>
-                                    <ul>
-                                        <li>
-                                            <svg class="icon" aria-hidden="true"><use href="#icon-hand"></use></svg>
-                                            <span class="tip-desktop">Nhấn mép trang hoặc mũi tên hai bên để lật.</span>
-                                            <span class="tip-mobile">Vuốt trái/phải hoặc dùng nút mũi tên để lật.</span>
-                                        </li>
-                                        <li class="tip-kbd">
-                                            <svg class="icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg>
-                                            <span>Dùng <kbd>←</kbd> <kbd>→</kbd> lật trang, <kbd>/</kbd> để tìm kiếm nhanh.</span>
-                                        </li>
-                                        <li>
-                                            <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
-                                            <span>Nhấn biểu tượng lưu ở mỗi mục để xem lại sau.</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="page-number">Lời mở đầu</div>
                         </div>
                     </div>
 
-                    <!-- Dynamic Pages injected by main.js -->
-                    <div id="dynamic-pages"></div>
+                    <div class="back" data-face-title="Lời mở đầu">
+                        <div class="page-header">
+                            <div>
+                                <span class="chapter-tag">Khởi đầu</span>
+                                <h2 class="page-title">Lời mở đầu</h2>
+                            </div>
+                        </div>
+                        <div class="page-content page-prose">
+                            <p class="lead-para">Chào mừng bạn đến với Hosheno — cuốn cẩm nang tổng hợp những kiến thức nền tảng và công cụ thiết yếu giúp bạn từng bước hiểu rõ thế giới lập trình hiện đại.</p>
+                            <p>Thay vì lạc lối giữa hàng trăm thuật ngữ rời rạc, mỗi trang sách ở đây đóng vai trò như một tấm bản đồ gọn gàng, đáng tin cậy cho hành trình học code của bạn. Hãy lưu lại những công nghệ bạn muốn tìm hiểu sâu hơn và chúc bạn luôn bền bỉ trên con đường mình đã chọn.</p>
+                            <div class="reading-tips" aria-label="Mẹo đọc nhanh">
+                                <div><svg class="icon" aria-hidden="true"><use href="#icon-hand"></use></svg><span>Vuốt trái/phải hoặc bấm nút <strong>‹ ›</strong> để lật trang mượt mà.</span></div>
+                                <div><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg><span>Bấm nút cài đặt góc phải để đổi 8 màu giấy, mở mục lục, tìm kiếm &amp; xem yêu thích.</span></div>
+                                <div><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg><span>Chạm biểu tượng lưu trên mỗi thẻ để đánh dấu tài nguyên cần đọc.</span></div>
+                            </div>
+                            <div class="signature-block">
+                                <div class="signature-label">Thân mến,</div>
+                                <div class="signature">Vanhleg</div>
+                            </div>
+                        </div>
+                        <div class="page-footer">
+                            <span>Hosheno Handbook</span>
+                            <span class="page-number">Lời mở đầu</span>
+                        </div>
+                    </div>
+                </div>
 
-                    <!-- Back Cover -->
-                    <div class="page cover-back" id="p-end">
-                        <div class="front">
-                            <div class="page-content intro-page">
-                                <h2>Lời kết</h2>
-                                <p>Lập trình là một hành trình dài và không phải lúc nào cũng dễ dàng. Sẽ có lúc bạn mệt mỏi, chán nản hay nghi ngờ bản thân — nhưng hãy cứ đi tiếp nhé. Thành quả rồi sẽ là trái ngọt, dù đến sớm hay muộn. 🥰✨</p>
-                                <div class="end-cta">
-                                    <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-                                        <svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg> Đóng góp tài nguyên mới
-                                    </a>
+                <!-- Các trang nội dung được render động từ data/resources.js + main.js -->
+                <div id="dynamic-pages"></div>
+
+                <!-- Trang kết thúc & Bìa sau -->
+                <div class="page cover-back" id="p-end">
+                    <div class="front" data-face-title="Kết thúc">
+                        <div class="page-header">
+                            <div>
+                                <span class="chapter-tag">Lời kết</span>
+                                <h2 class="page-title">Hành trình mới bắt đầu</h2>
+                            </div>
+                        </div>
+                        <div class="page-content page-prose">
+                            <p class="lead-para">Lập trình là một hành trình dài và chưa bao giờ dễ dàng. Sẽ có những lúc bạn mệt mỏi, gặp bug khó hoặc nghi ngờ bản thân — hãy nghỉ một chút rồi tiếp tục nhé. Thành quả sẽ luôn xứng đáng với sự kiên trì của bạn.</p>
+                            <div class="end-stats">
+                                <div class="end-stat">
+                                    <strong id="statTotalResources">63</strong>
+                                    <span>Công cụ &amp; kiến thức</span>
+                                </div>
+                                <div class="end-stat">
+                                    <strong id="statTotalChapters">10</strong>
+                                    <span>Chương chuyên đề</span>
                                 </div>
                             </div>
-                            <div class="page-number">Lời kết</div>
+                            <div class="end-actions">
+                                <button class="btn-ui btn-ui-primary" type="button" id="btnBackToStart">
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg>
+                                    <span>Về bìa sách</span>
+                                </button>
+                                <button class="btn-ui" type="button" id="btnEndOpenToc">
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg>
+                                    <span>Xem mục lục</span>
+                                </button>
+                                <button class="btn-ui" type="button" id="btnEndOpenFav" hidden>
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+                                    <span>Mục yêu thích</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="back">
-                            <div class="cover-design">
-                                <span class="cover-eyebrow">Hẹn gặp lại</span>
-                                <p class="cover-title">HOSHENO</p>
-                                <span class="cover-rule" aria-hidden="true"></span>
-                                <p>Chúc bạn học code vui vẻ và đừng áp lực quá nhé! ❤️</p>
-                                <button type="button" class="btn-close" id="btnCloseBook">
-                                    Đóng Sách <svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>
+                        <div class="page-footer">
+                            <span>Hosheno Handbook</span>
+                            <span class="page-number">Kết thúc</span>
+                        </div>
+                    </div>
+
+                    <div class="back" data-face-title="Bìa sau">
+                        <div class="cover-frame">
+                            <span class="cover-eyebrow">Hẹn gặp lại</span>
+                            <h2 class="cover-title cover-title-sm">HOSHENO</h2>
+                            <div class="cover-rule" aria-hidden="true"></div>
+                            <p class="cover-subtitle">Chúc bạn học code vui vẻ, giữ vững tò mò và đừng tự áp lực quá nhé.</p>
+                            <div class="cover-actions">
+                                <button class="btn-cover-primary" id="btnCloseBook" type="button">
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg>
+                                    <span>Đóng Sách</span>
+                                </button>
+                                <button class="btn-cover-secondary" id="btnBackCoverAbout" type="button">
+                                    <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                                    <span>Giới thiệu dự án</span>
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
+
             </div>
-
-            <button type="button" class="side-nav-btn next" id="sideNext" aria-label="Trang sau" title="Trang sau (→)">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
-            </button>
         </div>
-
-        <!-- Book Controls -->
-        <div class="controls disabled" id="controls" aria-label="Điều khiển lật trang">
-            <button type="button" id="btnPrev" aria-label="Trang trước" title="Trang trước (←)">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
-            </button>
-
-            <div class="page-input">
-                <span id="pageInputLabel">Tờ</span>
-                <input type="number" id="pageInput" min="1" value="1" aria-label="Số tờ sách">
-                <span>/ <span id="totalPages">0</span></span>
-                <button type="button" id="btnJump" aria-label="Nhảy tới tờ sách">Đi</button>
-            </div>
-
-            <span class="spread-info" id="spreadInfo" aria-live="polite">Bìa trước</span>
-
-            <button type="button" id="btnNext" aria-label="Trang sau" title="Trang sau (→)">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
-            </button>
-        </div>
-        <div class="page-feedback" id="pageFeedback" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
 
-    <!-- Footer -->
-    <footer>
-        <div class="footer-inner">
-            <p>&copy; 2024–2026 Hosheno · Built with <svg class="icon icon-heart" aria-hidden="true"><use href="#icon-heart-filled"></use></svg> for Developers</p>
-            <div class="footer-socials" aria-label="Liên kết cộng đồng">
-                <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-                </a>
-                <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers/issues" target="_blank" rel="noopener noreferrer" aria-label="Báo lỗi hoặc góp ý trên GitHub" title="Báo lỗi / Góp ý">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-bug"></use></svg>
-                </a>
-                <button type="button" class="footer-btn" data-action="toc" aria-label="Mở mục lục" title="Mục lục">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg>
-                </button>
-                <button type="button" class="footer-btn" data-action="about" aria-label="Giới thiệu Hosheno" title="Giới thiệu">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
-                </button>
-            </div>
-        </div>
-    </footer>
+    <!-- Thanh trạng thái trang siêu mảnh (chỉ hiện khi sách đang mở, tự mờ khi đọc) -->
+    <button class="page-pill" id="pagePill" type="button" aria-label="Xem và nhảy tới trang khác" title="Nhấn để chọn trang">
+        <span id="pagePillText">1 / 1</span>
+        <span class="page-pill-track" aria-hidden="true">
+            <span class="page-pill-fill" id="pagePillFill"></span>
+        </span>
+    </button>
 
-    <!-- About Modal (native dialog) -->
-    <dialog class="modal-dialog" id="aboutModal" aria-labelledby="aboutModalTitle">
+    <!-- Lớp nền mờ cho ngăn Settings -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Ngăn kéo Settings duy nhất (Right drawer trên Web, Bottom sheet trên App/Mobile) -->
+    <aside class="settings-drawer" id="settingsDrawer" aria-hidden="true" aria-label="Cài đặt và điều hướng Hosheno">
+        <div class="drawer-handle" aria-hidden="true"></div>
+
+        <div class="drawer-header">
+            <div class="drawer-brand">
+                <svg class="icon icon-brand" aria-hidden="true"><use href="#icon-book-open"></use></svg>
+                <div>
+                    <strong>HOSHENO</strong>
+                    <span>Trung tâm đọc sách &amp; cài đặt</span>
+                </div>
+            </div>
+            <button class="drawer-close" id="drawerClose" type="button" aria-label="Đóng bảng cài đặt">
+                <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+        </div>
+
+        <div class="drawer-tabs" role="tablist" aria-label="Các mục cài đặt">
+            <button class="drawer-tab is-active" role="tab" type="button" data-tab="nav" aria-selected="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg>
+                <span>Mục lục</span>
+            </button>
+            <button class="drawer-tab" role="tab" type="button" data-tab="search" aria-selected="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                <span>Tìm kiếm</span>
+            </button>
+            <button class="drawer-tab" role="tab" type="button" data-tab="fav" aria-selected="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+                <span>Yêu thích</span>
+                <!-- Badge chỉ hiển thị khi số lượng > 0 -->
+                <span class="badge-count" id="favBadge" hidden></span>
+            </button>
+            <button class="drawer-tab" role="tab" type="button" data-tab="theme" aria-selected="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-palette"></use></svg>
+                <span>Giao diện</span>
+            </button>
+        </div>
+
+        <div class="drawer-body">
+            <!-- TAB 1: Điều hướng & Mục lục -->
+            <section class="drawer-panel is-active" data-panel="nav">
+                <div>
+                    <div class="section-label">Điều hướng nhanh</div>
+                    <div class="quick-nav-grid">
+                        <button class="quick-nav-btn" id="drawerHomeBtn" type="button">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-house"></use></svg>
+                            <span>Trang chủ</span>
+                        </button>
+                        <button class="quick-nav-btn" id="drawerResumeBtn" type="button" hidden>
+                            <svg class="icon" aria-hidden="true"><use href="#icon-history"></use></svg>
+                            <span id="drawerResumeText">Đọc tiếp</span>
+                        </button>
+                        <button class="quick-nav-btn" id="drawerAboutBtn" type="button">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+                            <span>Giới thiệu</span>
+                        </button>
+                        <a class="quick-nav-btn" href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>
+                            <span>Đóng góp</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="jump-box">
+                    <div class="jump-row">
+                        <span id="jumpLabel">Chuyển tới tờ</span>
+                        <div class="jump-inputs">
+                            <input type="number" id="pageInput" min="1" value="1" aria-label="Số trang muốn chuyển đến">
+                            <span id="totalPagesLabel">/ 1</span>
+                            <button class="btn-ui btn-ui-primary btn-jump-sm" id="btnJumpPage" type="button">Đi</button>
+                        </div>
+                    </div>
+                    <input class="range-slider" type="range" id="pageSlider" min="1" max="1" value="1" aria-label="Thanh trượt chuyển trang">
+                </div>
+
+                <div>
+                    <div class="section-label">Mục lục theo chương</div>
+                    <div class="toc-list" id="tocList"></div>
+                </div>
+            </section>
+
+            <!-- TAB 2: Tìm kiếm & Lọc danh mục -->
+            <section class="drawer-panel" data-panel="search">
+                <div>
+                    <div class="search-box">
+                        <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                        <input type="search" id="searchInput" placeholder="Tìm công nghệ, công cụ, mô tả..." autocomplete="off" aria-label="Tìm kiếm công nghệ">
+                        <button class="search-clear" id="searchClear" type="button" hidden aria-label="Xóa từ khóa tìm kiếm">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-label">Danh mục</div>
+                    <div class="category-chips" id="categoryChips"></div>
+                </div>
+
+                <div class="filter-actions-row">
+                    <button class="btn-ui btn-ui-primary" id="btnApplyFilter" type="button">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg>
+                        <span>Lọc ngay trong sách</span>
+                    </button>
+                    <button class="btn-ui" id="btnResetFilter" type="button">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg>
+                        <span>Đặt lại</span>
+                    </button>
+                </div>
+
+                <div>
+                    <div class="section-label" id="searchCountLabel">Kết quả</div>
+                    <div class="list-stack" id="searchResults"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: Yêu thích (Không bao giờ hiện số 0) -->
+            <section class="drawer-panel" data-panel="fav">
+                <div class="section-label" id="favHeaderLabel">Đã lưu để đọc sau</div>
+                <div class="list-stack" id="favList"></div>
+            </section>
+
+            <!-- TAB 4: Giao diện & Trải nghiệm đọc -->
+            <section class="drawer-panel" data-panel="theme">
+                <div>
+                    <div class="section-label">Màu sắc &amp; giấy đọc (8 chủ đề)</div>
+                    <div class="theme-grid" id="themeGrid"></div>
+                </div>
+
+                <div>
+                    <div class="section-label">Cỡ chữ trong sách</div>
+                    <div class="segmented" id="fontScaleControl" role="group" aria-label="Chọn cỡ chữ">
+                        <button type="button" data-value="sm">Nhỏ</button>
+                        <button type="button" data-value="md">Vừa</button>
+                        <button type="button" data-value="lg">Lớn</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-label">Bố cục hiển thị</div>
+                    <div class="segmented" id="viewModeControl" role="group" aria-label="Chọn bố cục trang">
+                        <button type="button" data-value="auto">Tự động</button>
+                        <button type="button" data-value="spread">2 trang</button>
+                        <button type="button" data-value="single">1 trang</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-label">Hiệu ứng mở / lật sách</div>
+                    <div class="segmented" id="motionControl" role="group" aria-label="Chọn tốc độ hiệu ứng">
+                        <button type="button" data-value="smooth">Mềm mại</button>
+                        <button type="button" data-value="fast">Nhanh</button>
+                        <button type="button" data-value="reduced">Tối giản</button>
+                    </div>
+                </div>
+
+                <label class="toggle-row">
+                    <div>
+                        <strong>Âm thanh lật giấy nhẹ</strong>
+                        <span>Mô phỏng tiếng giấy sột soạt khi lật</span>
+                    </div>
+                    <span class="switch">
+                        <input type="checkbox" id="soundToggle">
+                        <span class="switch-track"></span>
+                    </span>
+                </label>
+
+                <button class="btn-ui" id="btnResetPrefs" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-rotate-left"></use></svg>
+                    <span>Khôi phục giao diện mặc định</span>
+                </button>
+            </section>
+        </div>
+    </aside>
+
+    <!-- Hộp thoại Giới thiệu -->
+    <div class="modal-overlay" id="aboutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
         <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="aboutModalTitle"><svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg> Giới thiệu về Hosheno</h2>
-                <button type="button" class="modal-close" data-close-modal aria-label="Đóng hộp thoại">
+            <div class="modal-head">
+                <h2 id="aboutTitle">Giới thiệu Hosheno</h2>
+                <button class="drawer-close" id="aboutClose" type="button" aria-label="Đóng hộp thoại giới thiệu">
                     <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
                 </button>
             </div>
             <div class="modal-body">
-                <p class="balance-text"><strong>Hosheno</strong> là cẩm nang lập trình mã nguồn mở, được thiết kế dạng sách kỹ thuật số trực quan dành cho người mới học.</p>
-                <ul>
-                    <li><strong><span id="aboutResourceCount">63</span> tài nguyên</strong> được chọn lọc theo <strong id="aboutCategoryCount">10</strong> danh mục cốt lõi.</li>
-                    <li><strong>Đường dẫn chính thống:</strong> dẫn trực tiếp tới trang tài liệu gốc hoặc nguồn học uy tín.</li>
-                    <li><strong>Lưu cục bộ:</strong> tự động ghi nhớ trang đang đọc, chế độ Sáng/Tối và danh sách yêu thích ngay trên trình duyệt.</li>
-                </ul>
-                <p>Muốn bổ sung công nghệ mới hoặc báo lỗi? Hãy mở Issue hoặc Pull Request trên <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer">GitHub của dự án</a>.</p>
+                <p><strong>Hosheno v1.0.2</strong> là cuốn cẩm nang lập trình mở dành cho người mới bắt đầu, tổng hợp <strong>63 công nghệ &amp; công cụ</strong> cốt lõi thuộc <strong>10 danh mục</strong>.</p>
+                <p>Thiết kế tối giản toàn màn hình giúp bạn tập trung tối đa vào trang sách, kèm 8 bảng màu giấy dịu mắt, đánh dấu yêu thích, đọc offline (PWA &amp; Android APK) và hiệu ứng lật sách mềm mại.</p>
+                <div class="section-label" style="margin-top: 12px;">Phím tắt &amp; thao tác nhanh</div>
+                <div class="modal-shortcuts">
+                    <div class="shortcut-chip"><kbd>←</kbd><kbd>→</kbd><span>Lật trang trước / sau</span></div>
+                    <div class="shortcut-chip"><kbd>/</kbd><span>Mở tìm kiếm nhanh</span></div>
+                    <div class="shortcut-chip"><kbd>Home</kbd><span>Đóng về bìa trước</span></div>
+                    <div class="shortcut-chip"><kbd>End</kbd><span>Mở tới trang cuối</span></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 14px; margin-bottom: 0;">© 2024–2026 Hosheno · Built with ❤ by Vanhleg · <a href="https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers" target="_blank" rel="noopener noreferrer" style="color: var(--link);">GitHub</a></p>
             </div>
         </div>
-    </dialog>
+    </div>
 
-    <!-- Bookmarks Modal (native dialog) -->
-    <dialog class="modal-dialog" id="bookmarksModal" aria-labelledby="bookmarksModalTitle">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 id="bookmarksModalTitle"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"></use></svg> Tài nguyên đã lưu</h2>
-                <button type="button" class="modal-close" data-close-modal aria-label="Đóng hộp thoại">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-                </button>
-            </div>
-            <div class="modal-body" id="bookmarksList"></div>
-        </div>
-    </dialog>
+    <!-- Thông báo nổi ngắn -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="data/resources.js"></script>
-    <script src="Book.js"></script>
-    <script src="main.js"></script>
+    <script src="data/resources.js?v=1.0.2"></script>
+    <script src="Book.js?v=1.0.2"></script>
+    <script src="main.js?v=1.0.2"></script>
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {

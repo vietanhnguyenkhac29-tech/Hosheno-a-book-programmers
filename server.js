@@ -19,7 +19,10 @@ const ALLOWED_FILES = new Map([
     ['/manifest.json', { file: 'manifest.json', type: 'application/manifest+json; charset=utf-8', cache: 'no-cache' }],
     ['/sw.js', { file: 'sw.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache' }],
     ['/robots.txt', { file: 'robots.txt', type: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' }],
-    ['/sitemap.xml', { file: 'sitemap.xml', type: 'application/xml; charset=utf-8', cache: 'public, max-age=3600' }]
+    ['/sitemap.xml', { file: 'sitemap.xml', type: 'application/xml; charset=utf-8', cache: 'public, max-age=3600' }],
+    ['/assets/apple-touch-icon.png', { file: 'assets/apple-touch-icon.png', type: 'image/png', cache: 'public, max-age=86400' }],
+    ['/assets/icon-192.png', { file: 'assets/icon-192.png', type: 'image/png', cache: 'public, max-age=86400' }],
+    ['/assets/icon-512.png', { file: 'assets/icon-512.png', type: 'image/png', cache: 'public, max-age=86400' }]
 ]);
 
 const SAFE_SVG_PATTERN = /^\/assets\/([A-Za-z0-9._+-]+\.svg)$/;

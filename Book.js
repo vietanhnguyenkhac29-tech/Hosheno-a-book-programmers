@@ -1,624 +1,719 @@
 /**
- * BOOK LOGIC CONTROLLER
- * Quản lý lật trang 3D trên Desktop, Single-Page trên Mobile/Tablet dọc,
- * vuốt cảm ứng, phím tắt, tiến độ đọc, accessibility (inert) và lưu vị trí đọc.
+ * HOSHENO BOOK CONTROLLER
+ * - Fit 100% viewport động trên cả Web (2 trang) và App/Mobile (1 trang)
+ * - Chuyển động mở/đóng/lật trang 3D mượt mà, không nhấp nháy z-index
+ * - Hỗ trợ vuốt cảm ứng (có tách biệt cuộn dọc), bàn phím, âm thanh lật giấy nhẹ
  */
 
-const LAST_SHEET_KEY = 'hosheno_last_sheet';
-const mobileQuery = window.matchMedia('(max-width: 820px)');
+// --- TRẠNG THÁI SÁCH ---
+let pages = [];               // Danh sách thẻ .page (tờ giấy vật lý)
+let faces = [];               // Danh sách mặt .front / .back (dùng cho chế độ 1 trang)
+let numOfSheets = 0;          // Tổng số tờ giấy (gồm bìa trước & bìa sau)
+let currentSheetLoc = 0;      // Số tờ đã lật sang trái: 0 = bìa trước đóng, numOfSheets = bìa sau đóng
+let currentFaceIdx = 0;       // Chỉ số mặt hiện tại (chế độ 1 trang): 0 .. faces.length - 1
+let layoutMode = 'spread';    // 'spread' | 'single'
+let flipTimers = new WeakMap();
+let cascadeTimers = [];
+let idlePillTimer = null;
+let audioCtx = null;
+let isAnimatingSingle = false;
 
-let currentLocation = 1; // Desktop: 1 = bìa trước, 2..numOfPages = mở, numOfPages+1 = bìa sau
-let mobileFaceIndex = 0; // Mobile: 0 = bìa trước, 1..faces.length-1 = từng mặt
-let slideDirection = 'next';
-let numOfPages = 0;
-let maxLocation = 0;
-let isMobileMode = mobileQuery.matches;
-let pageFeedbackTimer = null;
-
-function iconSVG(name, cls = '') {
-    const extra = cls ? ` ${cls}` : '';
-    return `<svg class="icon${extra}" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+// --- CẤU HÌNH KÍCH THƯỚC FULL-VIEWPORT ---
+function getViewportSize() {
+    const vv = window.visualViewport;
+    return {
+        w: vv ? vv.width : window.innerWidth,
+        h: vv ? vv.height : window.innerHeight
+    };
 }
 
-function cssEscape(value) {
-    const str = String(value ?? '');
-    if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
-        return CSS.escape(str);
-    }
-    return str.replace(/["\\\n\r\f]/g, (ch) => {
-        if (ch === '\n') return '\\a ';
-        if (ch === '\r') return '\\d ';
-        if (ch === '\f') return '\\c ';
-        return `\\${ch}`;
-    });
-}
-
-const getPages = () => Array.from(document.querySelectorAll('.page'));
-
-function getFaces() {
-    const faces = [];
-    getPages().forEach((page, sheetIdx) => {
-        const front = page.querySelector(':scope > .front');
-        const back = page.querySelector(':scope > .back');
-        if (front) faces.push({ el: front, sheetIdx, side: 'front' });
-        if (back) faces.push({ el: back, sheetIdx, side: 'back' });
-    });
-    return faces;
-}
-
-function getVisibleFaces() {
-    if (isMobileMode) {
-        const face = getFaces()[mobileFaceIndex]?.el;
-        return face ? [face] : [];
-    }
-    const pages = getPages();
-    if (pages.length === 0) return [];
-    if (currentLocation === 1) {
-        const front = pages[0]?.querySelector(':scope > .front');
-        return front ? [front] : [];
-    }
-    if (currentLocation === maxLocation) {
-        const back = pages[pages.length - 1]?.querySelector(':scope > .back');
-        return back ? [back] : [];
-    }
-    const left = pages[currentLocation - 2]?.querySelector(':scope > .back');
-    const right = pages[currentLocation - 1]?.querySelector(':scope > .front');
-    return [left, right].filter(Boolean);
-}
-
-function showPageFeedback(message) {
-    const el = document.getElementById('pageFeedback');
-    if (!el) return;
-    if (pageFeedbackTimer) {
-        clearTimeout(pageFeedbackTimer);
-        pageFeedbackTimer = null;
-    }
-    el.textContent = message;
-    el.classList.toggle('visible', Boolean(message));
-    if (message) {
-        pageFeedbackTimer = setTimeout(() => {
-            el.textContent = '';
-            el.classList.remove('visible');
-            pageFeedbackTimer = null;
-        }, 2600);
-    }
-}
-
-function saveProgress() {
-    if (numOfPages < 2) return;
+function getPreferredViewMode() {
     try {
-        if (isMobileMode) {
-            const faces = getFaces();
-            if (mobileFaceIndex <= 0 || mobileFaceIndex >= faces.length - 1) return;
-            const currentFace = faces[mobileFaceIndex];
-            if (!currentFace) return;
-            const sheet = currentFace.sheetIdx + 1;
-            const side = currentFace.side === 'back' ? 'back' : 'front';
-            localStorage.setItem(LAST_SHEET_KEY, JSON.stringify({ sheet, side }));
-        } else {
-            // Không lưu bìa trước hoặc bìa sau — giữ lại trang nội dung gần nhất
-            if (currentLocation <= 2 || currentLocation >= maxLocation) return;
-            const sheet = Math.max(2, Math.min(numOfPages - 1, currentLocation - 1));
-            localStorage.setItem(LAST_SHEET_KEY, JSON.stringify({ sheet, side: 'back' }));
-        }
+        const saved = localStorage.getItem('hosheno_view_mode');
+        if (saved === 'spread' || saved === 'single' || saved === 'auto') return saved;
     } catch (_) {}
+    return 'auto';
 }
 
-function getSavedProgress() {
-    if (numOfPages < 2) return null;
-    try {
-        const raw = localStorage.getItem(LAST_SHEET_KEY);
-        if (!raw) return null;
-        const trimmed = raw.trim();
+function resolveMode(pref) {
+    const { w, h } = getViewportSize();
+    if (pref === 'single') return 'single';
+    if (pref === 'spread') return w >= 600 ? 'spread' : 'single';
+    // Tự động: điện thoại / màn dọc dùng 1 trang full màn; tablet ngang & desktop dùng 2 trang mở rộng
+    return (w < 820 || w < h * 1.08) ? 'single' : 'spread';
+}
 
-        // Tương thích ngược với dữ liệu cũ dạng số nguyên ("5")
-        if (/^\d+$/.test(trimmed)) {
-            const num = parseInt(trimmed, 10);
-            if (!isNaN(num) && num >= 2) {
-                const safeSheet = Math.min(numOfPages - 1, num);
-                return safeSheet >= 2 ? { sheet: safeSheet, side: 'back' } : null;
+/**
+ * Tính toán --book-w & --book-h sao cho sách luôn chiếm tối đa màn hình
+ * mà vẫn giữ tỉ lệ đẹp mắt, chừa khoảng thở tinh tế cho bóng đổ và nút mũi tên.
+ */
+function updateBookScale() {
+    const { w, h } = getViewportSize();
+    const root = document.documentElement;
+    let bookW, bookH;
+
+    if (layoutMode === 'spread') {
+        const padX = w >= 1200 ? 64 : (w >= 900 ? 44 : 26);
+        const padTop = h >= 720 ? 18 : 12;
+        const padBottom = h >= 720 ? 44 : 36;
+        const availW = Math.max(320, w - padX * 2);
+        const availH = Math.max(320, h - padTop - padBottom);
+
+        // Giữ tỉ lệ trang sách cân đối (cho phép rộng hơn chút trên màn wide để tận dụng chiều cao)
+        const targetRatio = 0.78;
+        const maxRatio = 0.92;
+        const minRatio = 0.6;
+
+        bookH = availH;
+        bookW = bookH * targetRatio;
+
+        if (bookW * 2 > availW) {
+            bookW = availW / 2;
+            const actualRatio = bookW / bookH;
+            if (actualRatio < minRatio) {
+                bookH = Math.min(availH, bookW / minRatio);
             }
-            return null;
+        } else if ((availW / 2) / availH <= maxRatio) {
+            // Mở rộng nhẹ để spread ôm sát hơn trên màn 16:9 / 16:10
+            bookW = Math.min(availW / 2, bookH * Math.min(maxRatio, Math.max(targetRatio, (availW / 2) / bookH * 0.94)));
+        }
+    } else {
+        // Chế độ App / Mobile 1 trang: lấp gần như toàn bộ màn hình như Apple Books / Kindle
+        const padX = w < 480 ? 10 : 18;
+        const padTop = h < 660 ? 12 : 16;
+        const padBottom = h < 660 ? 34 : 40;
+        const availW = Math.max(260, w - padX * 2);
+        const availH = Math.max(380, h - padTop - padBottom);
+
+        bookW = Math.min(availW, 640);
+        bookH = Math.min(availH, Math.round(bookW * 2.05));
+        if (w >= 540 && bookW / bookH < 0.62) {
+            bookW = Math.min(availW, Math.round(bookH * 0.76));
+        }
+    }
+
+    root.style.setProperty('--book-w', `${Math.round(bookW)}px`);
+    root.style.setProperty('--book-h', `${Math.round(bookH)}px`);
+}
+
+function getFlipDurationMs() {
+    const motion = document.documentElement.getAttribute('data-motion');
+    if (motion === 'reduced') return 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && motion !== 'smooth') return 0;
+    if (motion === 'fast') return 420;
+    return 780;
+}
+
+// --- ÂM THANH LẬT GIẤY NHẸ (WEB AUDIO API, KHÔNG CẦN FILE NGOÀI) ---
+function playPageFlipSound() {
+    try {
+        if (localStorage.getItem('hosheno_sound') !== 'on') return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const duration = 0.16;
+        const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin((i / bufferSize) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env * 0.22;
         }
 
-        const parsed = JSON.parse(trimmed);
-        if (!parsed || typeof parsed !== 'object') return null;
-        const sheet = Number(parsed.sheet);
-        const side = parsed.side === 'back' ? 'back' : parsed.side === 'front' ? 'front' : null;
-        if (!Number.isInteger(sheet) || !side) return null;
-        if (sheet < 1 || sheet > numOfPages) return null;
-        // Không khôi phục bìa trước hoặc bìa sau
-        if (sheet === 1 && side === 'front') return null;
-        if (sheet === numOfPages && side === 'back') return null;
-        return { sheet, side };
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(650, audioCtx.currentTime + duration);
+        filter.Q.value = 1.1;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        source.connect(filter).connect(gain).connect(audioCtx.destination);
+        source.start();
     } catch (_) {
-        return null;
+        /* Im lặng nếu trình duyệt chặn audio */
     }
 }
 
-function updateResumeButton() {
-    const btn = document.getElementById('btnResumeBook');
-    if (!btn) return;
-    const saved = getSavedProgress();
-    if (!saved) {
-        btn.classList.add('hidden');
+// --- DỌN BỘ HẸN GIỜ KHI LẬT GẤP ---
+function clearCascadeTimers() {
+    while (cascadeTimers.length) {
+        clearTimeout(cascadeTimers.pop());
+    }
+}
+
+function resetScrollInEl(el) {
+    if (!el) return;
+    el.querySelectorAll('.page-content').forEach((c) => {
+        c.scrollTop = 0;
+    });
+}
+
+// --- QUẢN LÝ Z-INDEX CHUẨN 3D CHO TỜ GIẤY ---
+function setSheetRestingZ(sheetIdx) {
+    const page = pages[sheetIdx];
+    if (!page) return;
+    if (page.classList.contains('flipped')) {
+        page.style.zIndex = String(sheetIdx + 1);
+    } else {
+        page.style.zIndex = String(numOfSheets - sheetIdx);
+    }
+}
+
+function animateSheetFlip(sheetIdx, toFlipped, silent = false) {
+    const page = pages[sheetIdx];
+    if (!page) return;
+    const isFlipped = page.classList.contains('flipped');
+    if (isFlipped === toFlipped) return;
+
+    const existing = flipTimers.get(page);
+    if (existing) clearTimeout(existing);
+
+    const dur = getFlipDurationMs();
+    if (!silent) playPageFlipSound();
+
+    if (dur === 0) {
+        page.classList.toggle('flipped', toFlipped);
+        page.classList.remove('is-turning');
+        setSheetRestingZ(sheetIdx);
         return;
     }
 
-    if (isMobileMode) {
-        const faces = getFaces();
-        const faceIdx = faces.findIndex((f) => f.sheetIdx === saved.sheet - 1 && f.side === saved.side);
-        if (faceIdx <= 0 || faceIdx >= faces.length - 1) {
-            btn.classList.add('hidden');
-            return;
-        }
-        btn.innerHTML = `${iconSVG('history')} Đọc tiếp mặt <span id="resumeSheetNum">${faceIdx + 1}</span>`;
-    } else {
-        const targetLoc = Math.min(
-            maxLocation - 1,
-            Math.max(2, saved.side === 'back' ? saved.sheet + 1 : saved.sheet)
-        );
-        const desktopSheet = Math.max(1, targetLoc - 1);
-        btn.innerHTML = `${iconSVG('history')} Đọc tiếp tờ <span id="resumeSheetNum">${desktopSheet}</span>`;
-    }
-    btn.classList.remove('hidden');
+    // Nâng tờ đang lật lên trên cùng để không xuyên mặt giấy bên cạnh
+    page.classList.add('is-turning');
+    page.classList.toggle('flipped', toFlipped);
+
+    // Chờ hết animation rồi trả z-index nghỉ về đúng chồng trái / phải
+    const timer = setTimeout(() => {
+        page.classList.remove('is-turning');
+        setSheetRestingZ(sheetIdx);
+        flipTimers.delete(page);
+    }, dur + 30);
+    flipTimers.set(page, timer);
 }
 
-function resetScroll() {
-    getVisibleFaces().forEach((face) => {
-        face.querySelectorAll('.page-content').forEach((el) => {
-            el.scrollTop = 0;
-        });
+// --- ĐỒNG BỘ CHẾ ĐỘ 2 TRANG <-> 1 TRANG ---
+function applyLayoutMode(pref = getPreferredViewMode()) {
+    const nextMode = resolveMode(pref);
+    const prevMode = layoutMode;
+    layoutMode = nextMode;
+    document.body.setAttribute('data-mode', layoutMode);
+
+    updateBookScale();
+
+    if (prevMode !== nextMode) {
+        // Ngăn transition CSS bị dở dang gây lệch độ rộng 2 trang khi resize qua lại single <-> spread
+        const scene = document.getElementById('scene');
+        scene?.classList.add('no-transition');
+
+        if (nextMode === 'single') {
+            // Chuyển từ spread -> single: ánh xạ sang mặt đầu tiên đang thấy
+            if (currentSheetLoc === 0) currentFaceIdx = 0;
+            else if (currentSheetLoc >= numOfSheets) currentFaceIdx = Math.max(0, faces.length - 1);
+            else currentFaceIdx = Math.min(faces.length - 1, currentSheetLoc * 2);
+            syncSingleFacesInstant();
+        } else {
+            // Chuyển từ single -> spread
+            currentSheetLoc = Math.min(numOfSheets, Math.ceil(currentFaceIdx / 2));
+            syncSpreadSheetsInstant();
+        }
+
+        if (scene) {
+            void scene.offsetWidth;
+            requestAnimationFrame(() => scene.classList.remove('no-transition'));
+        }
+    }
+
+    updateChromeUI();
+}
+
+function syncSpreadSheetsInstant() {
+    clearCascadeTimers();
+    pages.forEach((page, i) => {
+        const pending = flipTimers.get(page);
+        if (pending) {
+            clearTimeout(pending);
+            flipTimers.delete(page);
+        }
+        const flipped = i < currentSheetLoc;
+        page.classList.remove('is-turning');
+        page.classList.toggle('flipped', flipped);
+        setSheetRestingZ(i);
+    });
+    const bookContainer = document.getElementById('bookContainer');
+    if (bookContainer) {
+        bookContainer.classList.toggle('book-open-state', currentSheetLoc > 0 && currentSheetLoc < numOfSheets);
+        bookContainer.classList.toggle('book-back-state', numOfSheets > 0 && currentSheetLoc >= numOfSheets);
+    }
+}
+
+function syncSingleFacesInstant() {
+    faces.forEach((face, i) => {
+        face.classList.remove('single-exit-next', 'single-enter-next', 'single-exit-prev', 'single-enter-prev');
+        face.classList.toggle('single-active', i === currentFaceIdx);
     });
 }
 
-function setProgressBar(ratio) {
-    const bar = document.getElementById('readingProgressBar');
-    if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
-}
+// --- LÀM MỚI DỮ LIỆU SAU KHI main.js RENDER DOM ---
+function refreshBookLogic(options = {}) {
+    clearCascadeTimers();
+    pages = Array.from(document.querySelectorAll('#book .page'));
+    numOfSheets = pages.length;
 
-function getFaceDisplayLabel(el, fallback = '') {
-    if (!el) return fallback;
-    const catLabel = el.getAttribute('data-category-label');
-    const part = el.getAttribute('data-part');
-    const totalParts = Number(el.getAttribute('data-total-parts') || 0);
-    if (catLabel) {
-        return totalParts > 1 && part ? `${catLabel} (${part}/${totalParts})` : catLabel;
-    }
-    return el.getAttribute('data-page-label') || fallback;
-}
+    faces = [];
+    pages.forEach((page) => {
+        const front = page.querySelector('.front');
+        const back = page.querySelector('.back');
+        if (front) faces.push(front);
+        if (back) faces.push(back);
+    });
 
-function formatSpreadLabel(leftEl, rightEl, fallback) {
-    if (!leftEl && !rightEl) return fallback;
-    if (leftEl && rightEl) {
-        const leftCat = leftEl.getAttribute('data-category-label');
-        const rightCat = rightEl.getAttribute('data-category-label');
-        if (leftCat && rightCat && leftCat === rightCat) {
-            const leftPart = Number(leftEl.getAttribute('data-part') || 0);
-            const rightPart = Number(rightEl.getAttribute('data-part') || 0);
-            const totalParts = Number(leftEl.getAttribute('data-total-parts') || rightEl.getAttribute('data-total-parts') || 0);
-            if (totalParts > 1 && leftPart && rightPart) {
-                return leftPart === rightPart
-                    ? `${leftCat} (${leftPart}/${totalParts})`
-                    : `${leftCat} (${leftPart}–${rightPart}/${totalParts})`;
-            }
-            return leftCat;
-        }
-        const leftLabel = getFaceDisplayLabel(leftEl);
-        const rightLabel = getFaceDisplayLabel(rightEl);
-        if (leftLabel && rightLabel) return `${leftLabel} · ${rightLabel}`;
-        return leftLabel || rightLabel || fallback;
-    }
-    return getFaceDisplayLabel(leftEl || rightEl, fallback);
-}
+    layoutMode = resolveMode(getPreferredViewMode());
+    document.body.setAttribute('data-mode', layoutMode);
+    updateBookScale();
 
-function syncUI() {
-    const container = document.getElementById('bookContainer');
-    const controls = document.getElementById('controls');
-    const input = document.getElementById('pageInput');
-    const inputLabel = document.getElementById('pageInputLabel');
-    const btnJump = document.getElementById('btnJump');
-    const totalEl = document.getElementById('totalPages');
-    const spreadInfo = document.getElementById('spreadInfo');
-    const prevBtns = [document.getElementById('btnPrev'), document.getElementById('sidePrev')];
-    const nextBtns = [document.getElementById('btnNext'), document.getElementById('sideNext')];
-
-    const faces = getFaces();
-
-    if (inputLabel) inputLabel.textContent = isMobileMode ? 'Mặt' : 'Tờ';
-    if (input) input.setAttribute('aria-label', isMobileMode ? 'Số mặt sách' : 'Số tờ sách');
-    if (btnJump) btnJump.setAttribute('aria-label', isMobileMode ? 'Nhảy tới mặt sách' : 'Nhảy tới tờ sách');
-
-    if (isMobileMode) {
-        const totalFaces = faces.length;
-        mobileFaceIndex = Math.max(0, Math.min(Math.max(0, totalFaces - 1), mobileFaceIndex));
-
-        faces.forEach((f, idx) => {
-            const active = idx === mobileFaceIndex;
-            f.el.setAttribute('data-face-active', active ? 'true' : 'false');
-            f.el.inert = !active;
-            if (active) f.el.setAttribute('data-slide-dir', slideDirection);
-        });
-
-        container?.classList.remove('book-open-state', 'book-closed-back');
-        const isFirst = mobileFaceIndex === 0;
-        const isLast = mobileFaceIndex >= totalFaces - 1;
-
-        if (controls) {
-            controls.classList.toggle('disabled', isFirst);
-            controls.inert = isFirst;
-        }
-        if (totalEl) totalEl.textContent = String(totalFaces);
-        if (input) {
-            input.max = String(totalFaces);
-            input.value = String(mobileFaceIndex + 1);
-        }
-        prevBtns.forEach((b) => { if (b) b.disabled = isFirst; });
-        nextBtns.forEach((b) => { if (b) b.disabled = isLast; });
-        setProgressBar(totalFaces > 1 ? mobileFaceIndex / (totalFaces - 1) : 0);
-
-        if (spreadInfo) {
-            if (isFirst) spreadInfo.textContent = 'Bìa trước';
-            else if (isLast) spreadInfo.textContent = 'Bìa sau';
-            else spreadInfo.textContent = getFaceDisplayLabel(faces[mobileFaceIndex]?.el, `Mặt ${mobileFaceIndex + 1}`);
-        }
+    if (options.jumpToFirstContent && numOfSheets > 1) {
+        currentSheetLoc = 1;
+        currentFaceIdx = Math.min(2, faces.length - 1);
+    } else if (options.keepPosition) {
+        currentSheetLoc = Math.min(currentSheetLoc, numOfSheets);
+        currentFaceIdx = Math.min(currentFaceIdx, Math.max(0, faces.length - 1));
     } else {
-        const pages = getPages();
-        const visibleSet = new Set(getVisibleFaces());
-
-        faces.forEach((f) => {
-            f.el.removeAttribute('data-face-active');
-            f.el.removeAttribute('data-slide-dir');
-            f.el.inert = !visibleSet.has(f.el);
-        });
-
-        pages.forEach((page, idx) => {
-            const flipped = idx < currentLocation - 1;
-            page.classList.toggle('flipped', flipped);
-            page.style.zIndex = String(flipped ? idx + 1 : numOfPages - idx);
-        });
-
-        const isFirst = currentLocation === 1;
-        const isLast = currentLocation === maxLocation;
-
-        container?.classList.toggle('book-open-state', !isFirst && !isLast);
-        container?.classList.toggle('book-closed-back', isLast);
-        if (controls) {
-            controls.classList.toggle('disabled', isFirst);
-            controls.inert = isFirst;
-        }
-
-        if (totalEl) totalEl.textContent = String(numOfPages);
-        if (input) {
-            input.max = String(numOfPages);
-            input.value = String(isFirst ? 1 : Math.min(numOfPages, currentLocation - 1));
-        }
-        prevBtns.forEach((b) => { if (b) b.disabled = isFirst; });
-        nextBtns.forEach((b) => { if (b) b.disabled = isLast; });
-        setProgressBar(maxLocation > 1 ? (currentLocation - 1) / (maxLocation - 1) : 0);
-
-        if (spreadInfo) {
-            if (isFirst) spreadInfo.textContent = 'Bìa trước';
-            else if (isLast) spreadInfo.textContent = 'Bìa sau';
-            else {
-                const leftEl = pages[currentLocation - 2]?.querySelector(':scope > .back');
-                const rightEl = pages[currentLocation - 1]?.querySelector(':scope > .front');
-                spreadInfo.textContent = formatSpreadLabel(leftEl, rightEl, `Tờ ${currentLocation - 1}`);
-            }
-        }
+        currentSheetLoc = 0;
+        currentFaceIdx = 0;
     }
 
+    syncSpreadSheetsInstant();
+    syncSingleFacesInstant();
+    updateResumeButton();
+    updateChromeUI();
+}
+
+// --- LƯU & HIỂN THỊ TIẾN TRÌNH ĐỌC ---
+function saveReadingProgress() {
+    try {
+        // Không ghi đè tiến trình đọc khi đang xem chế độ lọc tìm kiếm/danh mục
+        if (typeof appState !== 'undefined' && (appState.activeFilter.category !== 'all' || appState.activeFilter.query)) {
+            return;
+        }
+        const faceToSave = layoutMode === 'single'
+            ? currentFaceIdx
+            : (currentSheetLoc === 0 ? 0 : Math.min(faces.length - 1, currentSheetLoc * 2));
+
+        // Chỉ lưu khi đang đọc phần nội dung (tránh lưu bìa trước/bìa sau)
+        if (faceToSave >= 2 && faceToSave < faces.length - 1) {
+            localStorage.setItem('hosheno_last_face', String(faceToSave));
+        }
+    } catch (_) {}
     updateResumeButton();
 }
 
-function refreshBookLogic() {
-    numOfPages = getPages().length;
-    maxLocation = numOfPages + 1;
-    currentLocation = Math.max(1, Math.min(maxLocation, currentLocation));
-    syncUI();
+function getSavedFace() {
+    try {
+        const raw = parseInt(localStorage.getItem('hosheno_last_face') || '0', 10);
+        if (!isNaN(raw) && raw >= 2 && raw < faces.length - 1) return raw;
+    } catch (_) {}
+    return 0;
 }
 
+function updateResumeButton() {
+    const savedFace = getSavedFace();
+    const coverBtn = document.getElementById('btnResumeBook');
+    const coverLabel = document.getElementById('resumeLabel');
+    const drawerBtn = document.getElementById('drawerResumeBtn');
+    const drawerText = document.getElementById('drawerResumeText');
+
+    const hasResume = savedFace >= 2 && faces[savedFace];
+    if (coverBtn) coverBtn.hidden = !hasResume;
+    if (drawerBtn) drawerBtn.hidden = !hasResume;
+
+    if (hasResume) {
+        const sheetNum = Math.floor(savedFace / 2);
+        const pageNum = savedFace - 1;
+        const text = layoutMode === 'spread' ? `Đọc tiếp tờ ${sheetNum}` : `Đọc tiếp trang ${pageNum}`;
+        if (coverLabel) coverLabel.textContent = text;
+        if (drawerText) drawerText.textContent = text;
+    }
+}
+
+function resumeReading() {
+    const savedFace = getSavedFace();
+    if (savedFace >= 2) jumpToFace(savedFace);
+    else openBook();
+}
+
+// --- CẬP NHẬT NÚT MŨI TÊN, PILL & THANH TRƯỢT TRANG ---
+function updateChromeUI() {
+    const prevBtn = document.getElementById('navPrev');
+    const nextBtn = document.getElementById('navNext');
+    const pagePill = document.getElementById('pagePill');
+    const pagePillText = document.getElementById('pagePillText');
+    const pagePillFill = document.getElementById('pagePillFill');
+    const pageInput = document.getElementById('pageInput');
+    const pageSlider = document.getElementById('pageSlider');
+    const totalLabel = document.getElementById('totalPagesLabel');
+    const jumpLabel = document.getElementById('jumpLabel');
+
+    let current, total, atStart, atEnd, isOpen;
+
+    if (layoutMode === 'spread') {
+        total = Math.max(1, numOfSheets);
+        current = Math.max(1, Math.min(total, currentSheetLoc === 0 ? 1 : currentSheetLoc));
+        atStart = currentSheetLoc === 0;
+        atEnd = currentSheetLoc >= numOfSheets;
+        isOpen = !atStart && !atEnd;
+        if (jumpLabel) jumpLabel.textContent = 'Chuyển tới tờ';
+        if (totalLabel) totalLabel.textContent = `/ ${Math.max(1, numOfSheets - 1)}`;
+        if (pagePillText) {
+            pagePillText.textContent = `Tờ ${currentSheetLoc} / ${Math.max(1, numOfSheets - 1)}`;
+        }
+        if (pageSlider) {
+            pageSlider.max = String(Math.max(1, numOfSheets - 1));
+            pageSlider.value = String(Math.max(1, Math.min(numOfSheets - 1, currentSheetLoc)));
+        }
+        if (pageInput) {
+            pageInput.max = String(Math.max(1, numOfSheets - 1));
+            pageInput.value = String(Math.max(1, Math.min(numOfSheets - 1, currentSheetLoc)));
+        }
+        if (pagePillFill) {
+            const pct = numOfSheets > 1 ? Math.round((currentSheetLoc / (numOfSheets - 1)) * 100) : 0;
+            pagePillFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+    } else {
+        total = Math.max(1, faces.length - 2);
+        const contentPos = Math.max(0, Math.min(total, currentFaceIdx));
+        current = Math.max(1, contentPos);
+        atStart = currentFaceIdx === 0;
+        atEnd = currentFaceIdx >= faces.length - 1;
+        isOpen = !atStart && !atEnd;
+        if (jumpLabel) jumpLabel.textContent = 'Chuyển tới trang';
+        if (totalLabel) totalLabel.textContent = `/ ${Math.max(1, faces.length - 1)}`;
+        if (pagePillText) {
+            const faceEl = faces[currentFaceIdx];
+            const numText = currentFaceIdx === 1
+                ? 'Lời mở đầu'
+                : (currentFaceIdx >= faces.length - 2
+                    ? 'Kết thúc'
+                    : `${currentFaceIdx - 1} / ${Math.max(1, faces.length - 4)}`);
+            pagePillText.textContent = numText || faceEl?.getAttribute('data-face-title') || '';
+        }
+        if (pageSlider) {
+            pageSlider.max = String(Math.max(1, faces.length - 1));
+            pageSlider.value = String(Math.max(1, currentFaceIdx));
+        }
+        if (pageInput) {
+            pageInput.max = String(Math.max(1, faces.length - 1));
+            pageInput.value = String(Math.max(1, currentFaceIdx));
+        }
+        if (pagePillFill) {
+            const pct = faces.length > 1 ? Math.round((currentFaceIdx / (faces.length - 1)) * 100) : 0;
+            pagePillFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+    }
+
+    if (prevBtn) prevBtn.classList.toggle('is-hidden', atStart);
+    if (nextBtn) nextBtn.classList.toggle('is-hidden', atEnd);
+
+    if (pagePill) {
+        pagePill.classList.toggle('is-visible', isOpen);
+        pagePill.classList.remove('is-idle');
+        clearTimeout(idlePillTimer);
+        if (isOpen) {
+            idlePillTimer = setTimeout(() => {
+                pagePill.classList.add('is-idle');
+            }, 2400);
+        }
+    }
+
+    const bookContainer = document.getElementById('bookContainer');
+    if (bookContainer && layoutMode === 'spread') {
+        bookContainer.classList.toggle('book-open-state', isOpen);
+        bookContainer.classList.toggle('book-back-state', atEnd && numOfSheets > 0);
+    }
+}
+
+// --- CHUYỂN MẶT MỀM MẠI Ở CHẾ ĐỘ 1 TRANG (APP / MOBILE) ---
+function transitionSingleFace(targetIdx) {
+    if (targetIdx === currentFaceIdx || targetIdx < 0 || targetIdx >= faces.length) return;
+    if (isAnimatingSingle) return;
+
+    const outgoing = faces[currentFaceIdx];
+    const incoming = faces[targetIdx];
+    if (!outgoing || !incoming) return;
+
+    const forward = targetIdx > currentFaceIdx;
+    const dur = getFlipDurationMs();
+    resetScrollInEl(incoming);
+    playPageFlipSound();
+
+    if (dur === 0) {
+        outgoing.classList.remove('single-active');
+        incoming.classList.add('single-active');
+        currentFaceIdx = targetIdx;
+        saveReadingProgress();
+        updateChromeUI();
+        return;
+    }
+
+    isAnimatingSingle = true;
+    outgoing.classList.remove('single-active');
+    incoming.classList.remove('single-active');
+
+    outgoing.classList.add(forward ? 'single-exit-next' : 'single-exit-prev');
+    incoming.classList.add(forward ? 'single-enter-next' : 'single-enter-prev');
+
+    currentFaceIdx = targetIdx;
+    saveReadingProgress();
+    updateChromeUI();
+
+    setTimeout(() => {
+        outgoing.classList.remove('single-exit-next', 'single-exit-prev');
+        incoming.classList.remove('single-enter-next', 'single-enter-prev');
+        incoming.classList.add('single-active');
+        isAnimatingSingle = false;
+    }, dur + 20);
+}
+
+// --- HÀNH ĐỘNG ĐIỀU HƯỚNG CHÍNH ---
 function openBook() {
-    slideDirection = 'next';
-    if (isMobileMode) mobileFaceIndex = 1;
-    else currentLocation = 2;
-    resetScroll();
-    syncUI();
-    saveProgress();
+    clearCascadeTimers();
+    if (layoutMode === 'single') {
+        if (currentFaceIdx === 0) transitionSingleFace(1);
+        return;
+    }
+    if (currentSheetLoc === 0 && numOfSheets > 0) {
+        resetScrollInEl(pages[0]);
+        animateSheetFlip(0, true);
+        currentSheetLoc = 1;
+        saveReadingProgress();
+        updateChromeUI();
+    }
 }
 
 function closeBook() {
-    slideDirection = 'prev';
-    currentLocation = 1;
-    mobileFaceIndex = 0;
-    resetScroll();
-    syncUI();
+    clearCascadeTimers();
+    if (layoutMode === 'single') {
+        if (currentFaceIdx !== 0) transitionSingleFace(0);
+        return;
+    }
+    if (currentSheetLoc === 0) return;
+
+    const startLoc = currentSheetLoc;
+    const dur = getFlipDurationMs();
+    currentSheetLoc = 0;
+
+    // Lật xếp tầng mềm mại khi đóng sách từ bất kỳ trang nào
+    const countToFlip = startLoc;
+    const stagger = dur === 0 ? 0 : Math.min(55, Math.max(22, Math.round(420 / Math.max(1, countToFlip))));
+
+    const bookContainer = document.getElementById('bookContainer');
+    if (bookContainer) {
+        bookContainer.classList.remove('book-open-state', 'book-back-state');
+    }
+
+    for (let step = 0; step < countToFlip; step++) {
+        const sheetIdx = startLoc - 1 - step;
+        const isLast = step === countToFlip - 1;
+        const t = setTimeout(() => {
+            animateSheetFlip(sheetIdx, false, step > 0);
+            if (isLast) updateChromeUI();
+        }, step * stagger);
+        cascadeTimers.push(t);
+    }
+    updateChromeUI();
 }
 
 function goNext() {
-    slideDirection = 'next';
-    if (isMobileMode) {
-        if (mobileFaceIndex < getFaces().length - 1) {
-            mobileFaceIndex++;
-            resetScroll();
-            syncUI();
-            saveProgress();
-        }
-    } else if (currentLocation < maxLocation) {
-        currentLocation++;
-        resetScroll();
-        syncUI();
-        saveProgress();
+    clearCascadeTimers();
+    if (layoutMode === 'single') {
+        if (currentFaceIdx < faces.length - 1) transitionSingleFace(currentFaceIdx + 1);
+        return;
+    }
+    if (currentSheetLoc < numOfSheets) {
+        const idx = currentSheetLoc;
+        resetScrollInEl(pages[idx]);
+        animateSheetFlip(idx, true);
+        currentSheetLoc++;
+        saveReadingProgress();
+        updateChromeUI();
     }
 }
 
 function goPrev() {
-    slideDirection = 'prev';
-    if (isMobileMode) {
-        if (mobileFaceIndex > 0) {
-            mobileFaceIndex--;
-            resetScroll();
-            syncUI();
-            saveProgress();
-        }
-    } else if (currentLocation > 1) {
-        currentLocation--;
-        resetScroll();
-        syncUI();
-        saveProgress();
+    clearCascadeTimers();
+    if (layoutMode === 'single') {
+        if (currentFaceIdx > 0) transitionSingleFace(currentFaceIdx - 1);
+        return;
+    }
+    if (currentSheetLoc > 0) {
+        currentSheetLoc--;
+        const idx = currentSheetLoc;
+        resetScrollInEl(pages[idx]);
+        animateSheetFlip(idx, false);
+        saveReadingProgress();
+        updateChromeUI();
     }
 }
 
-function jumpToSavedProgress(saved) {
-    if (!saved) return;
-    if (isMobileMode) {
-        const faces = getFaces();
-        const idx = faces.findIndex((f) => f.sheetIdx === saved.sheet - 1 && f.side === saved.side);
-        if (idx <= 0 || idx >= faces.length - 1) return;
-        slideDirection = idx >= mobileFaceIndex ? 'next' : 'prev';
-        mobileFaceIndex = idx;
-    } else {
-        currentLocation = Math.min(
-            maxLocation - 1,
-            Math.max(2, saved.side === 'back' ? saved.sheet + 1 : saved.sheet)
-        );
-    }
-    resetScroll();
-    syncUI();
-    saveProgress();
-}
+/**
+ * Nhảy trực tiếp tới một mặt trang logic (dùng chung cho Mục lục, Tìm kiếm, Yêu thích, Đọc tiếp).
+ */
+function jumpToFace(targetFaceIdx) {
+    clearCascadeTimers();
+    const clampedFace = Math.max(0, Math.min(faces.length - 1, targetFaceIdx));
 
-function jumpToSheet(sheetNumber, highlightName = null) {
-    const clamped = Math.max(1, Math.min(numOfPages, sheetNumber));
-    const escapedName = highlightName ? cssEscape(highlightName) : null;
-
-    if (isMobileMode) {
-        const faces = getFaces();
-        let target = faces.findIndex((f) => f.sheetIdx === clamped - 1);
-        if (escapedName) {
-            const exact = faces.findIndex((f) => f.el.querySelector(`[data-resource-name="${escapedName}"]`));
-            if (exact !== -1) target = exact;
-        }
-        const nextIdx = target >= 0 ? target : 1;
-        slideDirection = nextIdx >= mobileFaceIndex ? 'next' : 'prev';
-        mobileFaceIndex = nextIdx;
-    } else {
-        if (escapedName) {
-            const pages = getPages();
-            const foundIdx = pages.findIndex((p) => p.querySelector(`[data-resource-name="${escapedName}"]`));
-            if (foundIdx !== -1) {
-                const inBack = Boolean(
-                    pages[foundIdx].querySelector(':scope > .back')?.querySelector(`[data-resource-name="${escapedName}"]`)
-                );
-                currentLocation = Math.max(2, inBack ? foundIdx + 2 : foundIdx + 1);
-            } else {
-                currentLocation = Math.min(maxLocation, clamped + 1);
-            }
-        } else {
-            currentLocation = Math.min(maxLocation, clamped + 1);
-        }
+    if (layoutMode === 'single') {
+        transitionSingleFace(clampedFace);
+        return;
     }
 
-    resetScroll();
-    syncUI();
-    saveProgress();
+    // Trong spread 2 trang:
+    // face 0 -> sheetLoc 0 (bìa trước)
+    // face 1 hoặc 2 -> sheetLoc 1 (mở bìa: trái = lời mở đầu, phải = trang 1)
+    // face 3 hoặc 4 -> sheetLoc 2
+    const targetLoc = clampedFace === 0
+        ? 0
+        : Math.min(numOfSheets, Math.floor((clampedFace + 1) / 2));
 
-    if (escapedName) {
-        setTimeout(() => {
-            const el = document.querySelector(`[data-resource-name="${escapedName}"]`);
-            if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('highlight');
-                setTimeout(() => el.classList.remove('highlight'), 2200);
-            }
-        }, 300);
+    if (targetLoc === currentSheetLoc) return;
+
+    const dur = getFlipDurationMs();
+    const diff = Math.abs(targetLoc - currentSheetLoc);
+    const stagger = dur === 0 ? 0 : Math.min(60, Math.max(20, Math.round(380 / Math.max(1, diff))));
+    const goingForward = targetLoc > currentSheetLoc;
+    const startLoc = currentSheetLoc;
+
+    currentSheetLoc = targetLoc;
+    saveReadingProgress();
+    updateChromeUI();
+
+    for (let step = 0; step < diff; step++) {
+        const sheetIdx = goingForward ? (startLoc + step) : (startLoc - 1 - step);
+        const t = setTimeout(() => {
+            animateSheetFlip(sheetIdx, goingForward, step > 0);
+        }, step * stagger);
+        cascadeTimers.push(t);
     }
-}
-
-function jumpToFaceById(pageId, side = 'front') {
-    const sheetIdx = getPages().findIndex((p) => p.id === pageId);
-    if (sheetIdx === -1) return;
-
-    if (isMobileMode) {
-        const fIdx = getFaces().findIndex((f) => f.sheetIdx === sheetIdx && f.side === side);
-        const nextIdx = fIdx !== -1 ? fIdx : 0;
-        slideDirection = nextIdx >= mobileFaceIndex ? 'next' : 'prev';
-        mobileFaceIndex = nextIdx;
-    } else {
-        currentLocation = Math.max(2, Math.min(maxLocation, side === 'back' ? sheetIdx + 2 : sheetIdx + 1));
-    }
-
-    resetScroll();
-    syncUI();
-    saveProgress();
 }
 
 function handleInputJump() {
     const input = document.getElementById('pageInput');
     if (!input) return;
+    let val = parseInt(input.value, 10);
+    if (isNaN(val) || val < 1) val = 1;
 
-    const rawText = input.value.trim();
-    const parsed = parseInt(rawText, 10);
-    const total = isMobileMode ? getFaces().length : numOfPages;
-    const unit = isMobileMode ? 'mặt' : 'tờ';
-
-    let target;
-    if (rawText === '' || isNaN(parsed) || parsed < 1) {
-        target = 1;
-        showPageFeedback(`Đã chuyển về ${unit} đầu tiên`);
-    } else if (parsed > total) {
-        target = total;
-        showPageFeedback(`Đã chuyển tới ${unit} cuối`);
+    if (layoutMode === 'single') {
+        val = Math.min(faces.length - 1, val);
+        jumpToFace(val);
     } else {
-        target = parsed;
-        showPageFeedback('');
+        val = Math.min(numOfSheets - 1, val);
+        jumpToFace(val * 2);
     }
-
-    if (isMobileMode) {
-        slideDirection = target - 1 >= mobileFaceIndex ? 'next' : 'prev';
-        mobileFaceIndex = target - 1;
-    } else {
-        currentLocation = Math.min(maxLocation, target + 1);
-    }
-
-    input.value = String(target);
-    resetScroll();
-    syncUI();
-    saveProgress();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('btnOpenBook')?.addEventListener('click', openBook);
-    document.getElementById('btnCloseBook')?.addEventListener('click', closeBook);
-    document.getElementById('btnPrev')?.addEventListener('click', goPrev);
-    document.getElementById('btnNext')?.addEventListener('click', goNext);
-    document.getElementById('sidePrev')?.addEventListener('click', goPrev);
-    document.getElementById('sideNext')?.addEventListener('click', goNext);
-    document.getElementById('btnJump')?.addEventListener('click', handleInputJump);
-    document.getElementById('btnResumeBook')?.addEventListener('click', () => {
-        const saved = getSavedProgress();
-        if (saved) jumpToSavedProgress(saved);
-    });
+// --- CỬ CHỈ VUỐT CẢM ỨNG (PHÂN BIỆT VUỐT NGANG & CUỘN DỌC) ---
+function bindTouchGestures() {
+    const scene = document.getElementById('scene');
+    if (!scene) return;
 
-    document.getElementById('pageInput')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleInputJump();
-        }
-    });
-
-    // Click trực tiếp lên mặt trang trên Desktop để lật sách
-    document.getElementById('book')?.addEventListener('click', (e) => {
-        if (isMobileMode) return;
-        if (window.getSelection()?.toString()) return;
-        if (e.target.closest('a, button, input, select, .resource-item, .toc-item, .cover-front .front, .cover-back .back, .intro-page p, .intro-page ul, .intro-page li, .intro-tips, .signature')) return;
-        const face = e.target.closest('.front, .back');
-        if (!face) return;
-        if (face.classList.contains('front')) goNext();
-        else if (face.classList.contains('back')) goPrev();
-    });
-
-    // Vuốt cảm ứng trái/phải (chỉ ở chế độ Mobile/Tablet dọc)
-    let activeTouchId = null;
     let startX = 0;
     let startY = 0;
-    const resetTouch = () => {
-        activeTouchId = null;
-        startX = 0;
-        startY = 0;
-    };
+    let tracking = false;
+    let lockedHorizontal = false;
 
-    const stage = document.getElementById('bookContainer');
-    stage?.addEventListener('touchstart', (e) => {
-        if (!isMobileMode) return;
-        if (e.touches.length > 1) {
-            resetTouch();
-            return;
-        }
-        if (e.target.closest('a, button, input, select')) {
-            resetTouch();
-            return;
-        }
-        const t = e.changedTouches[0];
-        if (!t) return;
-        activeTouchId = t.identifier;
-        startX = t.clientX;
-        startY = t.clientY;
+    scene.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('button, a, input')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+        lockedHorizontal = false;
     }, { passive: true });
 
-    stage?.addEventListener('touchcancel', () => {
-        if (!isMobileMode) return;
-        resetTouch();
+    scene.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (!lockedHorizontal && Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            lockedHorizontal = true;
+        }
     }, { passive: true });
 
-    stage?.addEventListener('touchend', (e) => {
-        if (!isMobileMode || activeTouchId === null) return;
-        const t = Array.from(e.changedTouches).find((touch) => touch.identifier === activeTouchId);
-        if (!t) return;
-        const dx = t.clientX - startX;
-        const dy = t.clientY - startY;
-        resetTouch();
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+    scene.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        if (!lockedHorizontal || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) >= 48) {
             if (dx < 0) goNext();
             else goPrev();
         }
     }, { passive: true });
-});
+}
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        const searchResults = document.getElementById('searchResults');
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput && document.activeElement === searchInput && searchResults && !searchResults.classList.contains('hidden')) {
+// --- GẮN SỰ KIỆN ĐIỀU KHIỂN ---
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnOpenBook')?.addEventListener('click', openBook);
+    document.getElementById('btnResumeBook')?.addEventListener('click', resumeReading);
+    document.getElementById('btnCloseBook')?.addEventListener('click', closeBook);
+    document.getElementById('btnBackToStart')?.addEventListener('click', closeBook);
+    document.getElementById('navPrev')?.addEventListener('click', goPrev);
+    document.getElementById('navNext')?.addEventListener('click', goNext);
+
+    document.getElementById('btnJumpPage')?.addEventListener('click', handleInputJump);
+    document.getElementById('pageInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleInputJump();
+    });
+    document.getElementById('pageSlider')?.addEventListener('input', (e) => {
+        const pageInput = document.getElementById('pageInput');
+        if (pageInput) pageInput.value = e.target.value;
+    });
+    document.getElementById('pageSlider')?.addEventListener('change', (e) => {
+        const pageInput = document.getElementById('pageInput');
+        if (pageInput) pageInput.value = e.target.value;
+        handleInputJump();
+    });
+
+    // Resize mượt có debounce rAF
+    let resizeRaf = null;
+    const onResize = () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => applyLayoutMode());
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true });
+
+    // Phím tắt bàn phím (bỏ qua khi đang gõ trong input hoặc mở drawer/modal)
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        const drawerOpen = document.getElementById('settingsDrawer')?.classList.contains('is-open');
+        const modalOpen = document.getElementById('aboutModal')?.classList.contains('is-open');
+        if (drawerOpen || modalOpen) return;
+
+        if (e.key === 'ArrowRight') {
             e.preventDefault();
+            goNext();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goPrev();
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            closeBook();
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            jumpToFace(faces.length - 1);
         }
-        searchResults?.classList.add('hidden');
-        searchInput?.setAttribute('aria-expanded', 'false');
-        document.getElementById('mainNav')?.classList.remove('open');
-        document.getElementById('mobileMenuBtn')?.setAttribute('aria-expanded', 'false');
-        document.querySelectorAll('dialog.modal-dialog[open]').forEach((dialog) => {
-            if (typeof dialog.close === 'function') dialog.close();
-            else dialog.removeAttribute('open');
-        });
-        return;
-    }
+    });
 
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-    if (e.key === 'ArrowRight') { e.preventDefault(); goNext(); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
-    else if (e.key === 'Home') { e.preventDefault(); closeBook(); }
-    else if (e.key === 'End') {
-        e.preventDefault();
-        slideDirection = 'next';
-        if (isMobileMode) mobileFaceIndex = Math.max(0, getFaces().length - 1);
-        else currentLocation = maxLocation;
-        resetScroll();
-        syncUI();
-        saveProgress();
-    } else if (e.key === '/') {
-        const search = document.getElementById('searchInput');
-        if (search) { e.preventDefault(); search.focus(); }
-    }
-});
-
-mobileQuery.addEventListener('change', (e) => {
-    if (isMobileMode === e.matches) return;
-    isMobileMode = e.matches;
-
-    if (isMobileMode) {
-        if (currentLocation === 1) mobileFaceIndex = 0;
-        else if (currentLocation === maxLocation) mobileFaceIndex = Math.max(0, getFaces().length - 1);
-        else mobileFaceIndex = Math.max(1, (currentLocation - 2) * 2 + 1);
-    } else {
-        const faces = getFaces();
-        if (mobileFaceIndex === 0) currentLocation = 1;
-        else if (mobileFaceIndex >= faces.length - 1) currentLocation = maxLocation;
-        else {
-            const f = faces[mobileFaceIndex];
-            currentLocation = Math.min(maxLocation, Math.max(2, (f?.sheetIdx ?? 0) + (f?.side === 'back' ? 2 : 1)));
-        }
-    }
-    syncUI();
+    bindTouchGestures();
 });

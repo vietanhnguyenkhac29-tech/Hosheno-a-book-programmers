@@ -1,580 +1,843 @@
 /**
- * HOSHENO APP CONTROLLER
- * Render Mục lục & các trang tài nguyên từ `data/resources.js`,
- * xử lý Tìm kiếm / Lọc (bỏ dấu tiếng Việt & xếp hạng), Yêu thích (Bookmark),
- * Dark Mode và native <dialog> Modal.
+ * HOSHENO v1.0.2 — APP & UI CONTROLLER
+ * - Dữ liệu lấy trực tiếp từ data/resources.js (CATEGORIES & RESOURCES)
+ * - 100% offline-ready SVG icon sprite (không phụ thuộc CDN bên ngoài)
+ * - Ẩn tuyệt đối badge số 0 của mục Yêu thích
+ * - 8 chủ đề màu giấy đọc sách, mục lục theo chương, tìm kiếm & lọc tức thì
  */
 
-const BOOKMARKS_KEY = 'hosheno_bookmarks';
-const THEME_KEY = 'hosheno_theme';
+const THEMES = [
+    { id: 'light',    name: 'Sáng',      desc: 'Giấy trắng tinh',       bg: '#fdfbf7', ink: '#22262b', accent: '#b8422f', meta: '#eceae4' },
+    { id: 'cream',    name: 'Giấy ấm',   desc: 'Kem dịu buổi chiều',    bg: '#fbf3e2', ink: '#35291e', accent: '#a64a22', meta: '#e5dccb' },
+    { id: 'sepia',    name: 'Sepia',     desc: 'Sách cũ Kindle',        bg: '#f1e3c6', ink: '#3b2d1f', accent: '#8f471c', meta: '#cbb99a' },
+    { id: 'sage',     name: 'Trà xanh',  desc: 'Bảo vệ mắt lâu',        bg: '#eaf2e6', ink: '#223127', accent: '#2c6f52', meta: '#cfd8ce' },
+    { id: 'lavender', name: 'Oải hương', desc: 'Tím phấn êm dịu',       bg: '#f2eef8', ink: '#2b2439', accent: '#6c46a4', meta: '#d6d0e0' },
+    { id: 'slate',    name: 'Xanh đêm',  desc: 'Nord dịu ban đêm',      bg: '#192231', ink: '#e2e8f0', accent: '#7ab3ef', meta: '#0f1621' },
+    { id: 'charcoal', name: 'Tối ấm',    desc: 'Espresso ánh hổ phách', bg: '#231d19', ink: '#ece0d0', accent: '#e5a95e', meta: '#161210' },
+    { id: 'oled',     name: 'OLED Đen',  desc: 'Đen sâu tiết kiệm pin', bg: '#0c0d10', ink: '#dde1e8', accent: '#7fd4b0', meta: '#000000' }
+];
+
+const STORAGE_KEYS = {
+    favorites: 'hosheno_favorites',
+    theme: 'hosheno_theme',
+    fontScale: 'hosheno_font_scale',
+    motion: 'hosheno_motion',
+    viewMode: 'hosheno_view_mode',
+    sound: 'hosheno_sound',
+    lastFace: 'hosheno_last_face'
+};
+
 const ITEMS_PER_PAGE = 4;
-const MAX_SEARCH_RESULTS = 12;
 
-const FALLBACK_SVG =
-    'data:image/svg+xml,' +
-    encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">' +
-        '<rect width="40" height="40" rx="8" fill="#e2e8f0"/>' +
-        '<text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" ' +
-        'fill="#334155" font-family="sans-serif" font-size="12" font-weight="bold">Dev</text>' +
-        '</svg>'
-    );
+const appState = {
+    favorites: loadFavorites(),
+    selectedCategory: 'all',
+    searchQuery: '',
+    activeFilter: { category: 'all', query: '' },
+    resourcePageMap: new Map(),
+    chapterStartMap: new Map(),
+    renderedResources: []
+};
 
-let categoryPageMap = new Map();
-let resourceLocationMap = new Map();
-let bookmarksCache = null;
+// ============================================================================
+// TIỆN ÍCH AN TOÀN, SVG ICON & LƯU TRỮ
+// ============================================================================
+function svgIcon(name, extraClass = '') {
+    const cls = extraClass ? `icon ${extraClass}` : 'icon';
+    return `<svg class="${cls}" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+}
 
-const escapeHTML = (value) =>
-    String(value ?? '')
+function escapeHtml(str) {
+    return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+}
 
-const isSafeUrl = (url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+function safeUrl(url) {
+    try {
+        const parsed = new URL(url);
+        return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '#';
+    } catch (_) {
+        return '#';
+    }
+}
 
-const normalizeText = (value) =>
-    String(value ?? '')
+function normalizeText(str) {
+    return String(str ?? '')
+        .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/đ/g, 'd')
-        .replace(/Đ/g, 'D')
-        .toLowerCase()
         .trim();
-
-const getCategoryMeta = (id) =>
-    CATEGORIES.find((c) => c.id === id) || { id, label: id, icon: 'list' };
-
-function handleImageError(e) {
-    const img = e.currentTarget;
-    if (img && img.getAttribute('src') !== FALLBACK_SVG) {
-        img.src = FALLBACK_SVG;
-    }
 }
 
-function attachImageFallbacks(root) {
-    if (!root) return;
-    root.querySelectorAll('img').forEach((img) => {
-        if (img.dataset.fallbackBound === '1') return;
-        img.dataset.fallbackBound = '1';
-        img.addEventListener('error', handleImageError, { once: true });
-        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src') !== FALLBACK_SVG) {
-            img.src = FALLBACK_SVG;
-        }
-    });
+function getChapterMeta(categoryId) {
+    const found = CATEGORIES.find((c) => c.id === categoryId);
+    return found || { id: categoryId, label: categoryId, icon: 'bookmark' };
 }
 
-// --- BOOKMARKS ---
-function sanitizeBookmarks(raw) {
-    if (!Array.isArray(raw)) return [];
-    const validNames = new Set(RESOURCES.map((r) => r.name));
-    const seen = new Set();
-    const cleaned = [];
-    raw.forEach((entry) => {
-        if (typeof entry === 'string' && validNames.has(entry) && !seen.has(entry)) {
-            seen.add(entry);
-            cleaned.push(entry);
-        }
-    });
-    return cleaned;
-}
-
-function getBookmarks() {
-    if (bookmarksCache !== null) return [...bookmarksCache];
+function loadFavorites() {
     try {
-        const parsed = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
-        bookmarksCache = sanitizeBookmarks(parsed);
+        const raw = localStorage.getItem(STORAGE_KEYS.favorites);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : []);
     } catch (_) {
-        bookmarksCache = [];
+        return new Set();
     }
-    return [...bookmarksCache];
 }
 
-function saveBookmarks(list) {
-    bookmarksCache = sanitizeBookmarks(list);
+function saveFavorites() {
     try {
-        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarksCache));
+        localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify([...appState.favorites]));
     } catch (_) {}
 }
 
-function updateBookmarkUI(animatedName = null) {
-    const bookmarks = getBookmarks();
-    const countEl = document.getElementById('bookmarkCount');
-    if (countEl) countEl.textContent = String(bookmarks.length);
-
-    document.querySelectorAll('.bookmark-btn[data-bookmark-name]').forEach((btn) => {
-        const name = btn.getAttribute('data-bookmark-name');
-        const active = bookmarks.includes(name);
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.innerHTML = iconSVG(active ? 'bookmark-filled' : 'bookmark');
-        btn.title = active ? 'Bỏ lưu' : 'Lưu tài nguyên';
-
-        if (animatedName && name === animatedName) {
-            btn.classList.remove('pop');
-            void btn.offsetWidth;
-            btn.classList.add('pop');
-        }
-    });
-}
-
-function toggleBookmark(name) {
-    const list = getBookmarks();
-    const idx = list.indexOf(name);
-    if (idx === -1) list.push(name);
-    else list.splice(idx, 1);
-    saveBookmarks(list);
-    updateBookmarkUI(name);
-    renderBookmarksModal();
-}
-
-function renderBookmarksModal() {
-    const container = document.getElementById('bookmarksList');
-    if (!container) return;
-    const bookmarks = getBookmarks();
-
-    if (bookmarks.length === 0) {
-        container.innerHTML = `<p class="search-empty">Bạn chưa lưu tài nguyên nào. Nhấn biểu tượng ${iconSVG('bookmark')} ở mỗi công nghệ để lưu lại!</p>`;
-        return;
+function getPref(key, fallback) {
+    try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+    } catch (_) {
+        return fallback;
     }
+}
 
-    container.innerHTML = bookmarks
-        .map((name) => {
-            const item = RESOURCES.find((r) => r.name === name);
-            if (!item) return '';
-            const cat = getCategoryMeta(item.category);
-            return `
-            <div class="bookmark-row">
-                <div class="bookmark-row-main" data-jump-resource="${escapeHTML(item.name)}">
-                    <img src="${escapeHTML(item.logoUrl)}" alt="${escapeHTML(item.name)}" loading="lazy">
-                    <div>
-                        <strong>${escapeHTML(item.name)}</strong>
-                        <span>${escapeHTML(cat.label)}</span>
-                    </div>
-                </div>
-                <button type="button" class="bookmark-btn active" data-remove-bookmark="${escapeHTML(item.name)}" aria-label="Bỏ lưu ${escapeHTML(item.name)}">
-                    ${iconSVG('trash')}
-                </button>
-            </div>`;
-        })
-        .join('');
+function setPref(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch (_) {}
+}
 
-    attachImageFallbacks(container);
+let toastTimer = null;
+function showToast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        el.classList.remove('is-visible');
+    }, 2200);
+}
 
-    container.querySelectorAll('[data-jump-resource]').forEach((el) => {
-        el.addEventListener('click', () => {
-            closeAllModals();
-            jumpToResource(el.getAttribute('data-jump-resource'));
-        });
-    });
-
-    container.querySelectorAll('[data-remove-bookmark]').forEach((btn) => {
-        btn.addEventListener('click', () => toggleBookmark(btn.getAttribute('data-remove-bookmark')));
+// ============================================================================
+// TẠO TRANG SÁCH THEO CHƯƠNG (HỖ TRỢ LỌC MƯỢT)
+// ============================================================================
+function getFilteredResources(category, query) {
+    const q = normalizeText(query);
+    return RESOURCES.filter((item) => {
+        if (category !== 'all' && item.category !== category) return false;
+        if (!q) return true;
+        const ch = getChapterMeta(item.category);
+        const haystack = normalizeText(`${item.name} ${item.desc} ${ch.label}`);
+        return haystack.includes(q);
     });
 }
 
-// --- BUILD BOOK PAGES ---
-function buildContentFaces() {
-    const faces = [{ type: 'toc', category: { id: 'toc', label: 'Mục lục', icon: 'list' } }];
+function buildLogicalPages(list) {
+    const pages = [];
+    const grouped = new Map();
 
-    CATEGORIES.forEach((cat) => {
-        const items = RESOURCES.filter((r) => r.category === cat.id);
-        if (items.length === 0) return;
-        const totalParts = Math.ceil(items.length / ITEMS_PER_PAGE);
-        for (let i = 0; i < totalParts; i++) {
-            faces.push({
-                type: 'category',
-                category: cat,
-                part: i + 1,
-                totalParts,
-                items: items.slice(i * ITEMS_PER_PAGE, (i + 1) * ITEMS_PER_PAGE)
+    CATEGORIES.forEach((ch) => grouped.set(ch.id, []));
+    list.forEach((item) => {
+        if (!grouped.has(item.category)) grouped.set(item.category, []);
+        grouped.get(item.category).push(item);
+    });
+
+    grouped.forEach((items, catId) => {
+        if (!items.length) return;
+        const chapter = getChapterMeta(catId);
+        for (let i = 0; i < items.length; i += ITEMS_PER_PAGE) {
+            pages.push({
+                chapter,
+                isChapterStart: i === 0,
+                items: items.slice(i, i + ITEMS_PER_PAGE)
             });
         }
     });
 
-    return faces;
+    return pages;
+}
+
+function handleLogoError(img) {
+    const name = img.getAttribute('data-name') || '?';
+    const initial = name.trim().charAt(0).toUpperCase() || '?';
+    const parent = img.parentElement;
+    if (!parent) return;
+    parent.innerHTML = `<span class="resource-logo-fallback" aria-hidden="true">${escapeHtml(initial)}</span>`;
 }
 
 function createResourceHTML(item) {
-    const name = escapeHTML(item.name);
-    const linkHTML = isSafeUrl(item.url)
-        ? `<a href="${escapeHTML(item.url.trim())}" target="_blank" rel="noopener noreferrer">
-                Truy cập ${iconSVG('external-link')}
-            </a>`
-        : '';
+    const isSaved = appState.favorites.has(item.name);
+    const safeName = escapeHtml(item.name);
+    const safeDesc = escapeHtml(item.desc);
+    const href = safeUrl(item.url);
+    const logoSrc = escapeHtml(item.logoUrl || '');
+    const favLabel = isSaved ? `Bỏ lưu ${safeName}` : `Lưu ${safeName} vào yêu thích`;
 
     return `
-    <article class="resource-item" data-resource-name="${name}">
+    <article class="resource-item" data-resource="${safeName}">
         <div class="resource-logo">
-            <img src="${escapeHTML(item.logoUrl)}" alt="${name}" loading="lazy">
+            <img src="${logoSrc}" alt="${safeName}" data-name="${safeName}" loading="lazy" decoding="async" onerror="handleLogoError(this)">
         </div>
         <div class="resource-info">
-            <div class="resource-title-row">
-                <h3>${name}</h3>
-                <button type="button" class="bookmark-btn" data-bookmark-name="${name}" aria-label="Lưu ${name}" aria-pressed="false">
-                    ${iconSVG('bookmark')}
+            <div class="resource-head">
+                <h3>${safeName}</h3>
+                <button class="fav-toggle ${isSaved ? 'is-saved' : ''}" type="button" data-fav-name="${safeName}" aria-pressed="${isSaved}" aria-label="${favLabel}" title="${favLabel}">
+                    ${svgIcon(isSaved ? 'bookmark-filled' : 'bookmark')}
                 </button>
             </div>
-            <p>${escapeHTML(item.desc)}</p>
-            ${linkHTML}
+            <p>${safeDesc}</p>
+            <div class="resource-meta">
+                <a class="resource-link" href="${href}" target="_blank" rel="noopener noreferrer">
+                    <span>Tài liệu chính thức</span>
+                    ${svgIcon('external-link')}
+                </a>
+            </div>
         </div>
     </article>`;
 }
 
-function createFaceHTML(face, displayPageNum) {
-    if (!face) {
+function renderFaceHTML(pageObj, pageNumber, sideLabel) {
+    if (!pageObj) {
         return `
-        <div class="page-content intro-page">
-            <h2>Ghi chú</h2>
-            <p>Cảm ơn bạn đã đồng hành cùng <strong>Hosheno</strong>! Bạn có thể đóng góp thêm công nghệ hoặc tài liệu hữu ích trên GitHub.</p>
-        </div>
-        <div class="page-number">Trang ${displayPageNum}</div>`;
-    }
-
-    if (face.type === 'toc') {
-        const rows = CATEGORIES.map((cat) => {
-            const count = RESOURCES.filter((r) => r.category === cat.id).length;
-            const info = categoryPageMap.get(cat.id);
-            return `
-            <button type="button" class="toc-item" data-toc-cat="${escapeHTML(cat.id)}">
-                <span class="toc-item-left">
-                    ${iconSVG(cat.icon)}
-                    <span>${escapeHTML(cat.label)}</span>
-                </span>
-                <span class="toc-item-right">${count} mục · Tr. ${info ? info.displayPage : '?'}</span>
-            </button>`;
-        }).join('');
-
-        return `
-        <div class="page-content">
+        <div class="${sideLabel}" data-face-title="Ghi chú">
             <div class="page-header">
-                <h2>${iconSVG('list')} Mục lục</h2>
-                <span class="search-result-page">${RESOURCES.length} công nghệ</span>
+                <div>
+                    <span class="chapter-tag">Khoảng nghỉ</span>
+                    <h2 class="page-title">Trang ghi chú</h2>
+                </div>
             </div>
-            <div class="toc-list">${rows}</div>
-        </div>
-        <div class="page-number">Mục lục</div>`;
-    }
-
-    const part = face.totalParts > 1 ? ` (${face.part}/${face.totalParts})` : '';
-    return `
-    <div class="page-content">
-        <div class="page-header">
-            <h2>${iconSVG(face.category.icon)} ${escapeHTML(face.category.label)}${part}</h2>
-            <span class="search-result-page">Tr. ${displayPageNum}</span>
-        </div>
-        ${face.items.map(createResourceHTML).join('')}
-    </div>
-    <div class="page-number">Trang ${displayPageNum}</div>`;
-}
-
-function buildFaceAttrs(face, fallbackLabel) {
-    if (!face) return `data-page-label="${escapeHTML(fallbackLabel)}"`;
-    if (face.type === 'toc') return 'data-face-type="toc" data-page-label="Mục lục"';
-    const label = escapeHTML(face.category.label);
-    return `data-page-label="${label}" data-category-label="${label}" data-part="${face.part}" data-total-parts="${face.totalParts}"`;
-}
-
-function initBookContent() {
-    const container = document.getElementById('dynamic-pages');
-    if (!container) return;
-
-    categoryPageMap = new Map();
-    resourceLocationMap = new Map();
-    const faces = buildContentFaces();
-
-    faces.forEach((face, idx) => {
-        const sheetNum = Math.floor(idx / 2) + 2;
-        const pageId = `p${Math.floor(idx / 2) + 1}`;
-        const side = idx % 2 === 0 ? 'front' : 'back';
-        if (face.type === 'category') {
-            if (!categoryPageMap.has(face.category.id)) {
-                categoryPageMap.set(face.category.id, { pageId, side, sheetNum, displayPage: idx });
-            }
-            face.items.forEach((item) => {
-                resourceLocationMap.set(item.name, { pageId, side, sheetNum, displayPage: idx });
-            });
-        }
-    });
-
-    let html = '';
-    for (let i = 0; i < faces.length; i += 2) {
-        const front = faces[i];
-        const back = faces[i + 1] || null;
-        html += `
-        <div class="page" id="p${Math.floor(i / 2) + 1}">
-            <div class="front" ${buildFaceAttrs(front, 'Mục lục')}>
-                ${createFaceHTML(front, i)}
+            <div class="empty-filter-page">
+                ${svgIcon('feather')}
+                <p>Lật tiếp sang trang kết thúc hoặc mở mục lục để quay lại bất kỳ chương nào.</p>
             </div>
-            <div class="back" ${buildFaceAttrs(back, 'Ghi chú')}>
-                ${createFaceHTML(back, i + 1)}
+            <div class="page-footer">
+                <span>Hosheno Handbook</span>
+                <span class="page-number">${pageNumber}</span>
             </div>
         </div>`;
     }
 
+    const chapterIndex = CATEGORIES.findIndex((c) => c.id === pageObj.chapter.id);
+    const chapterPrefix = chapterIndex >= 0 ? `Chương ${chapterIndex + 1}` : 'Chuyên đề';
+    const cardsHtml = pageObj.items.map(createResourceHTML).join('');
+
+    return `
+    <div class="${sideLabel}" data-face-title="${escapeHtml(pageObj.chapter.label)}">
+        <div class="page-header">
+            <div>
+                <span class="chapter-tag">${escapeHtml(chapterPrefix)}</span>
+                <h2 class="page-title">${escapeHtml(pageObj.chapter.label)}</h2>
+            </div>
+        </div>
+        <div class="page-content">
+            ${cardsHtml}
+        </div>
+        <div class="page-footer">
+            <span>${escapeHtml(pageObj.chapter.label)}</span>
+            <span class="page-number">${pageNumber}</span>
+        </div>
+    </div>`;
+}
+
+function initBookContent(options = {}) {
+    const container = document.getElementById('dynamic-pages');
+    if (!container) return;
+
+    const { category, query } = appState.activeFilter;
+    const filtered = getFilteredResources(category, query);
+    appState.renderedResources = filtered;
+    appState.resourcePageMap.clear();
+    appState.chapterStartMap.clear();
+
+    const logicalPages = buildLogicalPages(filtered);
+    let html = '';
+
+    if (logicalPages.length === 0) {
+        html = `
+        <div class="page" id="p1">
+            <div class="front" data-face-title="Không có kết quả">
+                <div class="page-header">
+                    <div>
+                        <span class="chapter-tag">Tìm kiếm</span>
+                        <h2 class="page-title">Chưa tìm thấy công nghệ phù hợp</h2>
+                    </div>
+                </div>
+                <div class="empty-filter-page">
+                    ${svgIcon('search')}
+                    <p>Hãy thử từ khóa ngắn hơn hoặc đặt lại bộ lọc để xem toàn bộ cẩm nang.</p>
+                    <button class="btn-ui btn-ui-primary" type="button" onclick="resetBookFilter()">
+                        ${svgIcon('rotate-left')}
+                        <span>Hiện lại toàn bộ sách</span>
+                    </button>
+                </div>
+                <div class="page-footer">
+                    <span>Hosheno Handbook</span>
+                    <span class="page-number">—</span>
+                </div>
+            </div>
+            ${renderFaceHTML(null, '—', 'back')}
+        </div>`;
+    } else {
+        for (let i = 0; i < logicalPages.length; i += 2) {
+            const sheetNum = Math.floor(i / 2) + 1;
+            const frontPage = logicalPages[i];
+            const backPage = logicalPages[i + 1] || null;
+
+            const registerMapping = (pageObj, sideOffset, pageNum) => {
+                if (!pageObj) return;
+                const faceIndex = 2 + i + sideOffset;
+                const pos = { sheetIndex: sheetNum, faceIndex, pageNumber: pageNum };
+                if (pageObj.isChapterStart && !appState.chapterStartMap.has(pageObj.chapter.id)) {
+                    appState.chapterStartMap.set(pageObj.chapter.id, pos);
+                }
+                pageObj.items.forEach((item) => {
+                    appState.resourcePageMap.set(item.name, pos);
+                });
+            };
+
+            registerMapping(frontPage, 0, i + 1);
+            if (backPage) registerMapping(backPage, 1, i + 2);
+
+            html += `<div class="page" id="p${sheetNum}">`;
+            html += renderFaceHTML(frontPage, i + 1, 'front');
+            html += renderFaceHTML(backPage, i + 2, 'back');
+            html += `</div>`;
+        }
+    }
+
     container.innerHTML = html;
-    attachImageFallbacks(container);
 
-    document.querySelector('#p0 > .front')?.setAttribute('data-page-label', 'Bìa trước');
-    document.querySelector('#p0 > .back')?.setAttribute('data-page-label', 'Lời mở đầu');
-    document.querySelector('#p-end > .front')?.setAttribute('data-page-label', 'Lời kết');
-    document.querySelector('#p-end > .back')?.setAttribute('data-page-label', 'Bìa sau');
+    const statRes = document.getElementById('statTotalResources');
+    const statCh = document.getElementById('statTotalChapters');
+    if (statRes) statRes.textContent = String(filtered.length);
+    if (statCh) {
+        const chCount = new Set(filtered.map((r) => r.category)).size;
+        statCh.textContent = String(chCount);
+    }
 
-    container.querySelectorAll('[data-toc-cat]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const info = categoryPageMap.get(btn.getAttribute('data-toc-cat'));
-            if (info) jumpToFaceById(info.pageId, info.side);
-        });
-    });
+    updateActiveFilterChip();
+    renderTocList();
 
-    container.querySelectorAll('[data-bookmark-name]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleBookmark(btn.getAttribute('data-bookmark-name'));
-        });
-    });
-
-    const resCount = document.getElementById('aboutResourceCount');
-    const catCount = document.getElementById('aboutCategoryCount');
-    if (resCount) resCount.textContent = String(RESOURCES.length);
-    if (catCount) catCount.textContent = String(CATEGORIES.length);
-
-    updateBookmarkUI();
-    if (typeof refreshBookLogic === 'function') refreshBookLogic();
-}
-
-function jumpToResource(name) {
-    const loc = resourceLocationMap.get(name);
-    if (loc) jumpToSheet(loc.sheetNum, name);
-}
-
-function jumpToTOC() {
-    const tocFace = document.querySelector('[data-face-type="toc"]');
-    const page = tocFace?.closest('.page');
-    if (page?.id) {
-        const side = tocFace.classList.contains('back') ? 'back' : 'front';
-        jumpToFaceById(page.id, side);
+    if (typeof refreshBookLogic === 'function') {
+        refreshBookLogic(options);
     }
 }
 
-// --- SEARCH & FILTER ---
-function initSearchAndFilter() {
-    const input = document.getElementById('searchInput');
-    const clearBtn = document.getElementById('searchClearBtn');
-    const filter = document.getElementById('categoryFilter');
-    const results = document.getElementById('searchResults');
-    if (!input || !filter || !results) return;
+function updateActiveFilterChip() {
+    const chip = document.getElementById('activeFilterChip');
+    const label = document.getElementById('activeFilterLabel');
+    if (!chip || !label) return;
 
-    CATEGORIES.forEach((cat) => {
-        const opt = document.createElement('option');
-        opt.value = cat.id;
-        opt.textContent = cat.label;
-        filter.appendChild(opt);
+    const { category, query } = appState.activeFilter;
+    const hasFilter = category !== 'all' || query.trim() !== '';
+
+    chip.hidden = !hasFilter;
+    if (!hasFilter) return;
+
+    const parts = [];
+    if (category !== 'all') parts.push(getChapterMeta(category).label);
+    if (query.trim()) parts.push(`"${query.trim()}"`);
+    label.textContent = parts.join(' · ');
+}
+
+function resetBookFilter() {
+    appState.selectedCategory = 'all';
+    appState.searchQuery = '';
+    appState.activeFilter = { category: 'all', query: '' };
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    if (searchInput) searchInput.value = '';
+    if (searchClear) searchClear.hidden = true;
+
+    renderCategoryChips();
+    renderSearchResults();
+    initBookContent({ jumpToFirstContent: false });
+    showToast('Đã đặt lại toàn bộ nội dung sách');
+}
+
+// ============================================================================
+// YÊU THÍCH (TUYỆT ĐỐI KHÔNG HIỆN BADGE SỐ 0)
+// ============================================================================
+function syncFavoriteUI(popName = '') {
+    const count = appState.favorites.size;
+
+    const badge = document.getElementById('favBadge');
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.hidden = false;
+        } else {
+            badge.textContent = '';
+            badge.hidden = true;
+        }
+    }
+
+    const btnEndFav = document.getElementById('btnEndOpenFav');
+    if (btnEndFav) btnEndFav.hidden = count === 0;
+
+    document.querySelectorAll('.fav-toggle[data-fav-name]').forEach((btn) => {
+        const name = btn.getAttribute('data-fav-name');
+        const saved = appState.favorites.has(name);
+        btn.classList.toggle('is-saved', saved);
+        btn.setAttribute('aria-pressed', String(saved));
+        btn.setAttribute('aria-label', saved ? `Bỏ lưu ${name}` : `Lưu ${name} vào yêu thích`);
+        btn.setAttribute('title', saved ? `Bỏ lưu ${name}` : `Lưu ${name} vào yêu thích`);
+        const useEl = btn.querySelector('use');
+        if (useEl) {
+            useEl.setAttribute('href', saved ? '#icon-bookmark-filled' : '#icon-bookmark');
+        }
+        if (popName && name === popName) {
+            btn.classList.remove('is-pop');
+            void btn.offsetWidth;
+            btn.classList.add('is-pop');
+        }
     });
 
-    const searchIndex = RESOURCES.map((item, index) => {
-        const cat = getCategoryMeta(item.category);
-        return {
-            item,
-            cat,
-            index,
-            nameN: normalizeText(item.name),
-            catLabelN: normalizeText(cat.label),
-            catIdN: normalizeText(item.category),
-            descN: normalizeText(item.desc)
+    renderFavoritesList();
+    renderSearchResults();
+}
+
+function toggleFavorite(name) {
+    if (!name) return;
+    if (appState.favorites.has(name)) {
+        appState.favorites.delete(name);
+        showToast(`Đã bỏ lưu ${name}`);
+    } else {
+        appState.favorites.add(name);
+        showToast(`Đã lưu ${name} vào Yêu thích`);
+    }
+    saveFavorites();
+    syncFavoriteUI(name);
+}
+
+function buildMiniItemHTML(item, showJump = true) {
+    const safeName = escapeHtml(item.name);
+    const ch = getChapterMeta(item.category);
+    const pos = appState.resourcePageMap.get(item.name);
+    const isSaved = appState.favorites.has(item.name);
+    const href = safeUrl(item.url);
+    const subText = pos ? `${ch.label} · Trang ${pos.pageNumber}` : ch.label;
+
+    return `
+    <div class="mini-item">
+        <div class="mini-logo">
+            <img src="${escapeHtml(item.logoUrl || '')}" alt="${safeName}" data-name="${safeName}" loading="lazy" onerror="handleLogoError(this)">
+        </div>
+        <div class="mini-body">
+            <div class="mini-title">${safeName}</div>
+            <div class="mini-sub">${escapeHtml(subText)}</div>
+        </div>
+        <div class="mini-actions">
+            ${showJump && pos ? `<button class="mini-btn" type="button" data-jump-face="${pos.faceIndex}" title="Mở tới trang ${pos.pageNumber}" aria-label="Mở tới trang ${pos.pageNumber}">${svgIcon('book-open')}</button>` : ''}
+            <button class="mini-btn ${isSaved ? 'is-saved' : ''}" type="button" data-fav-name="${safeName}" title="${isSaved ? 'Bỏ lưu' : 'Lưu yêu thích'}" aria-label="${isSaved ? 'Bỏ lưu' : 'Lưu yêu thích'}">
+                ${svgIcon(isSaved ? 'bookmark-filled' : 'bookmark')}
+            </button>
+            <a class="mini-btn" href="${href}" target="_blank" rel="noopener noreferrer" title="Mở tài liệu" aria-label="Mở tài liệu ${safeName}">
+                ${svgIcon('external-link')}
+            </a>
+        </div>
+    </div>`;
+}
+
+function renderFavoritesList() {
+    const list = document.getElementById('favList');
+    const header = document.getElementById('favHeaderLabel');
+    if (!list) return;
+
+    const savedItems = RESOURCES.filter((r) => appState.favorites.has(r.name));
+    if (header) {
+        header.textContent = savedItems.length > 0
+            ? `Đã lưu (${savedItems.length} mục)`
+            : 'Chưa có mục yêu thích';
+    }
+
+    if (savedItems.length === 0) {
+        list.innerHTML = `
+        <div class="drawer-empty">
+            ${svgIcon('bookmark')}
+            <p>Chưa lưu công nghệ nào.<br>Chạm biểu tượng đánh dấu trên thẻ sách để lưu lại đọc sau nhé.</p>
+        </div>`;
+        return;
+    }
+
+    list.innerHTML = savedItems.map((item) => buildMiniItemHTML(item, true)).join('');
+}
+
+// ============================================================================
+// MỤC LỤC, TÌM KIẾM & LỌC DANH MỤC
+// ============================================================================
+function renderTocList() {
+    const list = document.getElementById('tocList');
+    if (!list) return;
+
+    const items = [];
+    items.push(`
+    <button class="toc-item" type="button" data-jump-face="1">
+        <span class="toc-item-left">
+            <span class="toc-icon">${svgIcon('feather')}</span>
+            <span>
+                <span class="toc-name">Lời mở đầu</span><br>
+                <span class="toc-sub">Bắt đầu hành trình</span>
+            </span>
+        </span>
+        <span class="toc-page">Mở đầu</span>
+    </button>`);
+
+    CATEGORIES.forEach((ch, idx) => {
+        const pos = appState.chapterStartMap.get(ch.id);
+        if (!pos) return;
+        const count = appState.renderedResources.filter((r) => r.category === ch.id).length;
+        items.push(`
+        <button class="toc-item" type="button" data-jump-face="${pos.faceIndex}">
+            <span class="toc-item-left">
+                <span class="toc-icon">${svgIcon(ch.icon)}</span>
+                <span>
+                    <span class="toc-name">${idx + 1}. ${escapeHtml(ch.label)}</span><br>
+                    <span class="toc-sub">${count} tài nguyên</span>
+                </span>
+            </span>
+            <span class="toc-page">Tr. ${pos.pageNumber}</span>
+        </button>`);
+    });
+
+    list.innerHTML = items.join('');
+}
+
+function renderCategoryChips() {
+    const box = document.getElementById('categoryChips');
+    if (!box) return;
+
+    const chips = [{ id: 'all', label: 'Tất cả' }, ...CATEGORIES];
+    box.innerHTML = chips.map((ch) => {
+        const active = appState.selectedCategory === ch.id ? 'is-active' : '';
+        return `<button class="chip ${active}" type="button" data-category="${escapeHtml(ch.id)}">${escapeHtml(ch.label)}</button>`;
+    }).join('');
+}
+
+function renderSearchResults() {
+    const box = document.getElementById('searchResults');
+    const countLabel = document.getElementById('searchCountLabel');
+    if (!box) return;
+
+    const matched = getFilteredResources(appState.selectedCategory, appState.searchQuery);
+    if (countLabel) {
+        countLabel.textContent = `Kết quả (${matched.length})`;
+    }
+
+    if (matched.length === 0) {
+        box.innerHTML = `
+        <div class="drawer-empty">
+            ${svgIcon('search')}
+            <p>Không tìm thấy công nghệ nào khớp với lựa chọn hiện tại.</p>
+        </div>`;
+        return;
+    }
+
+    box.innerHTML = matched.map((item) => buildMiniItemHTML(item, true)).join('');
+}
+
+// ============================================================================
+// GIAO DIỆN (8 CHỦ ĐỀ), CỠ CHỮ, BỐ CỤC, HIỆU ỨNG & ÂM THANH
+// ============================================================================
+function applyTheme(themeId, notify = false) {
+    const theme = THEMES.find((t) => t.id === themeId) || THEMES[5];
+    document.documentElement.setAttribute('data-theme', theme.id);
+    setPref(STORAGE_KEYS.theme, theme.id);
+
+    const meta = document.getElementById('metaThemeColor');
+    if (meta) meta.setAttribute('content', theme.meta);
+
+    document.querySelectorAll('.theme-card[data-theme-id]').forEach((card) => {
+        const active = card.getAttribute('data-theme-id') === theme.id;
+        card.classList.toggle('is-active', active);
+        card.setAttribute('aria-pressed', String(active));
+    });
+
+    if (notify) showToast(`Giao diện: ${theme.name}`);
+}
+
+function renderThemeGrid() {
+    const grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    const current = document.documentElement.getAttribute('data-theme') || 'slate';
+
+    grid.innerHTML = THEMES.map((t) => {
+        const isActive = t.id === current;
+        return `
+        <button class="theme-card ${isActive ? 'is-active' : ''}" type="button" data-theme-id="${t.id}" aria-pressed="${isActive}">
+            <span class="theme-swatch" style="background:${t.bg};" aria-hidden="true">
+                <span class="theme-swatch-line" style="background:${t.ink};"></span>
+                <span class="theme-swatch-line short" style="background:${t.ink};"></span>
+                <span class="theme-swatch-dot" style="background:${t.accent};"></span>
+            </span>
+            <span class="theme-meta">
+                <strong>${escapeHtml(t.name)}</strong>
+                <span>${escapeHtml(t.desc)}</span>
+            </span>
+        </button>`;
+    }).join('');
+}
+
+function syncSegmented(containerId, value) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.querySelectorAll('button[data-value]').forEach((btn) => {
+        const active = btn.getAttribute('data-value') === value;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+}
+
+// ============================================================================
+// NGĂN KÉO SETTINGS & MODAL GIỚI THIỆU
+// ============================================================================
+function setDrawerTab(tabName) {
+    document.querySelectorAll('.drawer-tab[data-tab]').forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.drawer-panel[data-panel]').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.getAttribute('data-panel') === tabName);
+    });
+}
+
+function openSettings(tabName) {
+    const drawer = document.getElementById('settingsDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const fab = document.getElementById('settingsFab');
+    if (tabName) setDrawerTab(tabName);
+    if (drawer) {
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+    if (backdrop) backdrop.classList.add('is-open');
+    if (fab) fab.setAttribute('aria-expanded', 'true');
+    if (tabName === 'search') {
+        setTimeout(() => document.getElementById('searchInput')?.focus(), 180);
+    }
+}
+
+function closeSettings() {
+    const drawer = document.getElementById('settingsDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const fab = document.getElementById('settingsFab');
+    if (drawer) {
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) backdrop.classList.remove('is-open');
+    if (fab) fab.setAttribute('aria-expanded', 'false');
+}
+
+function openAboutModal() {
+    closeSettings();
+    const modal = document.getElementById('aboutModal');
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeAboutModal() {
+    const modal = document.getElementById('aboutModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+// ============================================================================
+// GẮN SỰ KIỆN UI
+// ============================================================================
+function bindUIEvents() {
+    const fab = document.getElementById('settingsFab');
+    const drawerClose = document.getElementById('drawerClose');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const aboutClose = document.getElementById('aboutClose');
+    const aboutModal = document.getElementById('aboutModal');
+    const activeChip = document.getElementById('activeFilterChip');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+
+    fab?.addEventListener('click', () => {
+        const isOpen = document.getElementById('settingsDrawer')?.classList.contains('is-open');
+        if (isOpen) closeSettings();
+        else openSettings();
+    });
+    drawerClose?.addEventListener('click', closeSettings);
+    backdrop?.addEventListener('click', closeSettings);
+    aboutClose?.addEventListener('click', closeAboutModal);
+    aboutModal?.addEventListener('click', (e) => {
+        if (e.target === aboutModal) closeAboutModal();
+    });
+
+    activeChip?.addEventListener('click', resetBookFilter);
+
+    document.querySelectorAll('.drawer-tab[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => setDrawerTab(btn.getAttribute('data-tab')));
+    });
+
+    document.getElementById('drawerHomeBtn')?.addEventListener('click', () => {
+        closeSettings();
+        if (typeof closeBook === 'function') closeBook();
+    });
+    document.getElementById('drawerResumeBtn')?.addEventListener('click', () => {
+        closeSettings();
+        if (typeof resumeReading === 'function') resumeReading();
+    });
+    document.getElementById('drawerAboutBtn')?.addEventListener('click', openAboutModal);
+    document.getElementById('btnBackCoverAbout')?.addEventListener('click', openAboutModal);
+    document.getElementById('btnEndOpenToc')?.addEventListener('click', () => openSettings('nav'));
+    document.getElementById('btnEndOpenFav')?.addEventListener('click', () => openSettings('fav'));
+    document.getElementById('pagePill')?.addEventListener('click', () => openSettings('nav'));
+
+    searchInput?.addEventListener('input', () => {
+        appState.searchQuery = searchInput.value;
+        if (searchClear) searchClear.hidden = searchInput.value.length === 0;
+        renderSearchResults();
+    });
+    searchClear?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        appState.searchQuery = '';
+        searchClear.hidden = true;
+        renderSearchResults();
+        searchInput?.focus();
+    });
+
+    document.getElementById('btnApplyFilter')?.addEventListener('click', () => {
+        appState.activeFilter = {
+            category: appState.selectedCategory,
+            query: appState.searchQuery.trim()
         };
+        initBookContent({ jumpToFirstContent: true });
+        closeSettings();
+        const isAll = appState.activeFilter.category === 'all' && !appState.activeFilter.query;
+        showToast(isAll ? 'Hiển thị toàn bộ sách' : `Đã lọc ${appState.renderedResources.length} công nghệ`);
     });
+    document.getElementById('btnResetFilter')?.addEventListener('click', resetBookFilter);
 
-    function syncClearBtn() {
-        clearBtn?.classList.toggle('hidden', !input.value.trim());
-    }
-
-    function closeResults() {
-        results.classList.add('hidden');
-        input.setAttribute('aria-expanded', 'false');
-    }
-
-    function openResults() {
-        results.classList.remove('hidden');
-        input.setAttribute('aria-expanded', 'true');
-    }
-
-    function renderResults() {
-        const query = normalizeText(input.value);
-        const selectedCat = filter.value;
-        syncClearBtn();
-
-        if (!query && selectedCat === 'all') {
-            closeResults();
-            results.innerHTML = '';
+    document.addEventListener('click', (e) => {
+        const favBtn = e.target.closest('[data-fav-name]');
+        if (favBtn) {
+            e.stopPropagation();
+            toggleFavorite(favBtn.getAttribute('data-fav-name'));
             return;
         }
 
-        const matched = [];
-        for (const entry of searchIndex) {
-            if (selectedCat !== 'all' && entry.item.category !== selectedCat) continue;
-            if (!query) {
-                matched.push({ ...entry, score: 0 });
-                continue;
+        const jumpBtn = e.target.closest('[data-jump-face]');
+        if (jumpBtn) {
+            const targetFace = parseInt(jumpBtn.getAttribute('data-jump-face'), 10);
+            if (!isNaN(targetFace) && typeof jumpToFace === 'function') {
+                closeSettings();
+                jumpToFace(targetFace);
             }
-            let score = -1;
-            if (entry.nameN === query) score = 0;
-            else if (entry.nameN.startsWith(query)) score = 1;
-            else if (entry.nameN.includes(query)) score = 2;
-            else if (entry.catLabelN.includes(query) || entry.catIdN.includes(query)) score = 3;
-            else if (entry.descN.includes(query)) score = 4;
-            if (score !== -1) matched.push({ ...entry, score });
+            return;
         }
 
-        matched.sort((a, b) => a.score - b.score || a.index - b.index);
-
-        if (matched.length === 0) {
-            results.innerHTML = `<div class="search-empty">Không tìm thấy công nghệ phù hợp với "${escapeHTML(input.value)}".</div>`;
-        } else {
-            const visible = matched.slice(0, MAX_SEARCH_RESULTS);
-            const itemsHTML = visible
-                .map(({ item, cat }) => {
-                    const loc = resourceLocationMap.get(item.name);
-                    return `
-                    <button type="button" class="search-result-item" role="option" data-pick-resource="${escapeHTML(item.name)}">
-                        <img src="${escapeHTML(item.logoUrl)}" alt="${escapeHTML(item.name)}" loading="lazy">
-                        <div class="search-result-meta">
-                            <strong>${escapeHTML(item.name)}</strong>
-                            <span>${escapeHTML(cat.label)}</span>
-                        </div>
-                        <span class="search-result-page">Tr. ${loc ? loc.displayPage : '?'}</span>
-                    </button>`;
-                })
-                .join('');
-
-            const noteHTML =
-                matched.length > MAX_SEARCH_RESULTS
-                    ? `<div class="search-results-note" role="status">Hiển thị ${MAX_SEARCH_RESULTS} / ${matched.length} kết quả — gõ thêm từ khóa để thu hẹp</div>`
-                    : '';
-
-            results.innerHTML = itemsHTML + noteHTML;
-            attachImageFallbacks(results);
-
-            results.querySelectorAll('[data-pick-resource]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    closeResults();
-                    input.value = '';
-                    filter.value = 'all';
-                    syncClearBtn();
-                    jumpToResource(btn.getAttribute('data-pick-resource'));
-                });
-            });
+        const chip = e.target.closest('.chip[data-category]');
+        if (chip) {
+            appState.selectedCategory = chip.getAttribute('data-category') || 'all';
+            renderCategoryChips();
+            renderSearchResults();
+            return;
         }
 
-        openResults();
+        const themeCard = e.target.closest('.theme-card[data-theme-id]');
+        if (themeCard) {
+            applyTheme(themeCard.getAttribute('data-theme-id'), true);
+        }
+    });
+
+    document.getElementById('fontScaleControl')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-value]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-value');
+        document.documentElement.setAttribute('data-font-scale', val);
+        setPref(STORAGE_KEYS.fontScale, val);
+        syncSegmented('fontScaleControl', val);
+    });
+
+    document.getElementById('viewModeControl')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-value]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-value');
+        setPref(STORAGE_KEYS.viewMode, val);
+        syncSegmented('viewModeControl', val);
+        if (typeof applyLayoutMode === 'function') applyLayoutMode(val);
+    });
+
+    document.getElementById('motionControl')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-value]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-value');
+        document.documentElement.setAttribute('data-motion', val);
+        setPref(STORAGE_KEYS.motion, val);
+        syncSegmented('motionControl', val);
+    });
+
+    const soundToggle = document.getElementById('soundToggle');
+    if (soundToggle) {
+        soundToggle.checked = getPref(STORAGE_KEYS.sound, 'off') === 'on';
+        soundToggle.addEventListener('change', () => {
+            setPref(STORAGE_KEYS.sound, soundToggle.checked ? 'on' : 'off');
+            if (soundToggle.checked && typeof playPageFlipSound === 'function') {
+                playPageFlipSound();
+            }
+        });
     }
 
-    input.addEventListener('input', renderResults);
-    input.addEventListener('focus', renderResults);
-    input.addEventListener('keydown', (e) => {
+    document.getElementById('btnResetPrefs')?.addEventListener('click', () => {
+        applyTheme('slate', false);
+        document.documentElement.setAttribute('data-font-scale', 'md');
+        document.documentElement.setAttribute('data-motion', 'smooth');
+        setPref(STORAGE_KEYS.fontScale, 'md');
+        setPref(STORAGE_KEYS.motion, 'smooth');
+        setPref(STORAGE_KEYS.viewMode, 'auto');
+        setPref(STORAGE_KEYS.sound, 'off');
+        if (soundToggle) soundToggle.checked = false;
+        syncSegmented('fontScaleControl', 'md');
+        syncSegmented('viewModeControl', 'auto');
+        syncSegmented('motionControl', 'smooth');
+        if (typeof applyLayoutMode === 'function') applyLayoutMode('auto');
+        showToast('Đã khôi phục cài đặt mặc định');
+    });
+
+    document.addEventListener('keydown', (e) => {
+        const tag = e.target?.tagName;
         if (e.key === 'Escape') {
+            closeAboutModal();
+            closeSettings();
+            return;
+        }
+        if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
             e.preventDefault();
-            closeResults();
+            openSettings('search');
         }
     });
-    clearBtn?.addEventListener('click', () => {
-        input.value = '';
-        syncClearBtn();
-        renderResults();
-        input.focus();
-    });
-    filter.addEventListener('change', renderResults);
-
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.toolbar')) closeResults();
-    });
 }
 
-// --- THEME ---
-function initTheme() {
-    const toggle = document.getElementById('themeToggle');
-    try {
-        if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark-mode');
-    } catch (_) {}
-
-    const syncIcon = () => {
-        if (!toggle) return;
-        const dark = document.body.classList.contains('dark-mode');
-        toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
-        toggle.innerHTML = iconSVG(dark ? 'sun' : 'moon');
-        toggle.title = dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối';
-    };
-
-    syncIcon();
-    toggle?.addEventListener('click', () => {
-        document.body.classList.toggle('dark-mode');
-        try {
-            localStorage.setItem(THEME_KEY, document.body.classList.contains('dark-mode') ? 'dark' : 'light');
-        } catch (_) {}
-        syncIcon();
-    });
-}
-
-// --- MODALS & NAV ---
-function closeAllModals() {
-    document.querySelectorAll('dialog.modal-dialog[open]').forEach((dialog) => {
-        if (typeof dialog.close === 'function') dialog.close();
-        else dialog.removeAttribute('open');
-    });
-}
-
-function openModal(id) {
-    closeAllModals();
-    const dialog = document.getElementById(id);
-    if (!dialog) return;
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-}
-
-function initNavAndModals() {
-    const nav = document.getElementById('mainNav');
-    const mobileBtn = document.getElementById('mobileMenuBtn');
-
-    mobileBtn?.addEventListener('click', () => {
-        const isOpen = nav?.classList.toggle('open');
-        mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-
-    document.getElementById('logoHome')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        closeBook();
-        nav?.classList.remove('open');
-        mobileBtn?.setAttribute('aria-expanded', 'false');
-    });
-
-    document.querySelectorAll('[data-action]').forEach((el) => {
-        el.addEventListener('click', () => {
-            const action = el.getAttribute('data-action');
-            nav?.classList.remove('open');
-            mobileBtn?.setAttribute('aria-expanded', 'false');
-
-            if (action === 'home') closeBook();
-            else if (action === 'toc') jumpToTOC();
-            else if (action === 'about') openModal('aboutModal');
-            else if (action === 'bookmarks') {
-                renderBookmarksModal();
-                openModal('bookmarksModal');
-            }
-        });
-    });
-
-    document.querySelectorAll('[data-close-modal]').forEach((btn) => btn.addEventListener('click', closeAllModals));
-    document.querySelectorAll('dialog.modal-dialog').forEach((dialog) => {
-        dialog.addEventListener('click', (e) => {
-            if (e.target === dialog) dialog.close();
-        });
-    });
-}
-
+// Khởi chạy ứng dụng khi DOM sẵn sàng
 document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
+    const initialTheme = document.documentElement.getAttribute('data-theme') || 'slate';
+    const initialFont = getPref(STORAGE_KEYS.fontScale, 'md');
+    const initialMotion = getPref(STORAGE_KEYS.motion, 'smooth');
+    const initialView = getPref(STORAGE_KEYS.viewMode, 'auto');
+
+    renderThemeGrid();
+    applyTheme(initialTheme, false);
+    document.documentElement.setAttribute('data-font-scale', initialFont);
+    document.documentElement.setAttribute('data-motion', initialMotion);
+    syncSegmented('fontScaleControl', initialFont);
+    syncSegmented('viewModeControl', initialView);
+    syncSegmented('motionControl', initialMotion);
+
+    renderCategoryChips();
     initBookContent();
-    initSearchAndFilter();
-    initNavAndModals();
+    syncFavoriteUI();
+    renderSearchResults();
+    bindUIEvents();
 });
